@@ -1,0 +1,31 @@
+{
+  "Status": "test_constraints_not_met",
+  "Selected_Candidate": "catboost_baseline_11_trial_0",
+  "Frozen_Threshold": 0.007354529470419046,
+  "Calibration_Method": "sigmoid",
+  "Evaluated_Candidates": 12,
+  "Expected_Candidates": 12,
+  "Test_Based_Selection": false,
+  "Classifier_Retrained": false,
+  "Threshold_Changed": false,
+  "Calibration_Changed": false,
+  "Model_Artifact_Unchanged": true,
+  "Constraints": {
+    "min_recall": 0.98,
+    "max_alert_rate": 0.05
+  },
+  "Costs": {
+    "fp_cost": 10.0,
+    "loss_fraction": 1.0
+  },
+  "Dataset": {
+    "Rows": 555719,
+    "Fraud": 2145,
+    "Legitimate": 553574,
+    "Fraud_Rate": 0.0038598644278853163,
+    "Start": "2020-06-21 12:14:25",
+    "End": "2020-12-31 23:59:34",
+    "Total_Fraud_Amount": 1133324.6800000002
+  },
+  "Limitation": "The original project previously used this test dataset for model selection. This evaluation uses frozen development-selected policies but is not a genuinely unseen external holdout."
+}

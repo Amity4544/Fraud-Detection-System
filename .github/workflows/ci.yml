@@ -1,0 +1,76 @@
+name: FraudLens CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Tests and Docker build (Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      MPLBACKEND: Agg
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.13.9'
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install validated dependencies
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip check
+
+      - name: Check Python syntax
+        run: python -m compileall -q app.py src scripts experiments tests
+
+      # Only tests that use synthetic data or temporary artifacts.
+      # Full local suite: python -m unittest discover -s tests -v
+      # test_app, test_predict and test_explain_predictions need the frozen model.
+      - name: Run artifact-independent unit tests
+        run: >-
+          python -m unittest -v
+          tests.test_artifacts
+          tests.test_evaluate
+          tests.test_experiment_migration
+          tests.test_reference_data
+          tests.test_review_priority
+          tests.test_risk_analysis
+          tests.test_training_compatibility
+
+      - name: Run synthetic pipeline smoke checks
+        run: python -m tests.smoke_test_pipeline
+
+      - name: Validate Compose configuration
+        run: docker compose config --quiet
+
+      - name: Build inference image
+        run: docker build --tag fraudlens:ci .
+
+      # Deployment artifacts are intentionally not available in CI.
+      # This verifies image imports, non-root execution and excluded local files;
+      # it does not start the API or assert real-model health.
+      - name: Check image imports and isolation
+        run: |
+          docker run --rm --network none --read-only \
+            --tmpfs /tmp:rw,nosuid,nodev,mode=1777,size=128m \
+            --entrypoint python fraudlens:ci -c \
+            "import os; from pathlib import Path; import app; assert os.getuid() != 0; assert not Path('/app/.env').exists(); assert not Path('/app/artifacts/final_model.joblib').exists(); assert not Path('/app/data/reference_catalog.json').exists(); print('Image import and isolation checks passed.')"

@@ -1,0 +1,12 @@
+# Deny everything by default. Only application code and build inputs enter context.
+**
+!Dockerfile
+!.dockerignore
+!requirements.txt
+!app.py
+!src/
+!src/*.py
+!configs/
+!configs/feature_sets.json
+!templates/
+!templates/index.html

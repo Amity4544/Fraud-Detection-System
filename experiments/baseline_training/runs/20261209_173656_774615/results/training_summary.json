@@ -1,0 +1,122 @@
+{
+  "completed": 12,
+  "failures": [],
+  "policy_or_diagnostic_issues": [
+    {
+      "Experiment": "logistic_regression_baseline_11",
+      "Policy": "precision",
+      "Error": "No threshold satisfies the recall and alert constraints."
+    },
+    {
+      "Experiment": "logistic_regression_baseline_11",
+      "Policy": "cost",
+      "Error": "No threshold satisfies the recall and alert constraints."
+    },
+    {
+      "Experiment": "naive_bayes_baseline_11",
+      "Policy": "precision",
+      "Error": "No threshold satisfies the recall and alert constraints."
+    },
+    {
+      "Experiment": "naive_bayes_baseline_11",
+      "Policy": "cost",
+      "Error": "No threshold satisfies the recall and alert constraints."
+    },
+    {
+      "Experiment": "decision_tree_baseline_11",
+      "Policy": "precision",
+      "Error": "No threshold satisfies the recall and alert constraints."
+    },
+    {
+      "Experiment": "decision_tree_baseline_11",
+      "Policy": "cost",
+      "Error": "No threshold satisfies the recall and alert constraints."
+    },
+    {
+      "Experiment": "random_forest_baseline_11",
+      "Policy": "precision",
+      "Error": "No threshold satisfies the recall and alert constraints."
+    },
+    {
+      "Experiment": "random_forest_baseline_11",
+      "Policy": "cost",
+      "Error": "No threshold satisfies the recall and alert constraints."
+    },
+    {
+      "Experiment": "logistic_regression_extended_20",
+      "Policy": "precision",
+      "Error": "No threshold satisfies the recall and alert constraints."
+    },
+    {
+      "Experiment": "logistic_regression_extended_20",
+      "Policy": "cost",
+      "Error": "No threshold satisfies the recall and alert constraints."
+    },
+    {
+      "Experiment": "naive_bayes_extended_20",
+      "Policy": "precision",
+      "Error": "No threshold satisfies the recall and alert constraints."
+    },
+    {
+      "Experiment": "naive_bayes_extended_20",
+      "Policy": "cost",
+      "Error": "No threshold satisfies the recall and alert constraints."
+    },
+    {
+      "Experiment": "decision_tree_extended_20",
+      "Policy": "precision",
+      "Error": "No threshold satisfies the recall and alert constraints."
+    },
+    {
+      "Experiment": "decision_tree_extended_20",
+      "Policy": "cost",
+      "Error": "No threshold satisfies the recall and alert constraints."
+    },
+    {
+      "Experiment": "random_forest_extended_20",
+      "Policy": "precision",
+      "Error": "No threshold satisfies the recall and alert constraints."
+    },
+    {
+      "Experiment": "random_forest_extended_20",
+      "Policy": "cost",
+      "Error": "No threshold satisfies the recall and alert constraints."
+    }
+  ],
+  "min_recall": 0.98,
+  "max_alert_rate": 0.05,
+  "cost_assumptions": {
+    "fp_cost": 10.0,
+    "loss_fraction": 1.0
+  },
+  "seed": 42,
+  "threads": 4,
+  "evaluation_split": "validation",
+  "calibrated": false,
+  "memory_sampling_available": true,
+  "requested_models": [
+    "logistic_regression",
+    "naive_bayes",
+    "decision_tree",
+    "random_forest",
+    "xgboost",
+    "catboost"
+  ],
+  "requested_feature_sets": [
+    "baseline_11",
+    "extended_20"
+  ],
+  "expected_experiments": 12,
+  "train_rows": 1037340,
+  "validation_rows": 259335,
+  "train_fraud": 5968,
+  "validation_fraud": 1538,
+  "versions": {
+    "numpy": "2.5.3",
+    "pandas": "3.0.6",
+    "scikit-learn": "1.9.1",
+    "xgboost": "3.4.1",
+    "catboost": "1.2.10",
+    "joblib": "1.6.0"
+  }
+}

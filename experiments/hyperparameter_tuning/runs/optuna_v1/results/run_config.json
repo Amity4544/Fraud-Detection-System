@@ -1,0 +1,69 @@
+{
+  "data_hash": "f637f135c15a05ce475902ad34869a1e7a3ac2c18fd50c8bd02dd9cabf18fc29",
+  "rows": 1037340,
+  "features": {
+    "baseline_11": [
+      "merchant",
+      "category",
+      "amt",
+      "gender",
+      "city_pop",
+      "job",
+      "hour",
+      "day_of_week",
+      "is_night",
+      "age",
+      "dist_to_merchant"
+    ],
+    "extended_20": [
+      "merchant",
+      "category",
+      "amt",
+      "gender",
+      "city_pop",
+      "job",
+      "hour",
+      "day_of_week",
+      "is_night",
+      "is_weekend",
+      "hour_sin",
+      "hour_cos",
+      "day_sin",
+      "day_cos",
+      "age",
+      "age_group",
+      "dist_to_merchant",
+      "log_amt",
+      "log_city_pop",
+      "log_distance"
+    ]
+  },
+  "versions": {
+    "numpy": "2.5.3",
+    "pandas": "3.0.6",
+    "scikit-learn": "1.9.1",
+    "catboost": "1.2.10",
+    "xgboost": "3.4.1",
+    "optuna": "4.2.1"
+  },
+  "threads": 4,
+  "max_rounds": 1200,
+  "early_stop": 50,
+  "seed": 42,
+  "costs": {
+    "fp_cost": 10.0,
+    "loss_fraction": 1.0
+  },
+  "constraints": {
+    "min_recall": 0.98,
+    "max_alert_rate": 0.05
+  },
+  "source_hashes": {
+    "train_tuned.py": "d88fc290e365f147623696576a1930f860e770136995a17a2c74229e366628c4",
+    "src\\preprocessor.py": "57ad388236cc854414b65e1e40f266eda8bf7d2a95424adca0576d2b2dbb4a76",
+    "src\\evaluate.py": "68448f7a4df9cf14a64dbfe134e7ffbf974f008908f5f849787d40b153d2c9cf",
+    "src\\data_loader.py": "7b59f261bc99aac3c297e019d0f4f5518ac2252d11ed66a3a791ff580ca999a0",
+    "src\\data_cleaning.py": "598cb5b7b83dce467ec9dc63e913942b32239b18aba3504eb3002f82de19cfa7",
+    "src\\feature_engineering.py": "4a70055350e5d1dc481dfe320766cef9a99f72d264585cd41bb36d04ada57a86"
+  }
+}

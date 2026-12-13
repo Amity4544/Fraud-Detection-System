@@ -1,0 +1,15 @@
+{
+    "baseline_11": [
+        "merchant", "category", "amt", "gender",
+        "city_pop", "job", "hour", "day_of_week",
+        "is_night", "age", "dist_to_merchant"
+    ],
+    "extended_20": [
+        "merchant", "category", "amt", "gender",
+        "city_pop", "job", "hour", "day_of_week",
+        "is_night", "is_weekend", "hour_sin",
+        "hour_cos", "day_sin", "day_cos", "age",
+        "age_group", "dist_to_merchant", "log_amt",
+        "log_city_pop", "log_distance"
+    ]
+}

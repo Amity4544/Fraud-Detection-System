@@ -1,0 +1,126 @@
+{
+  "model": {
+    "model": "catboost",
+    "candidate": "catboost_baseline_11_trial_0",
+    "feature_set": "baseline_11",
+    "features": [
+      "merchant",
+      "category",
+      "amt",
+      "gender",
+      "city_pop",
+      "job",
+      "hour",
+      "day_of_week",
+      "is_night",
+      "age",
+      "dist_to_merchant"
+    ],
+    "calibration_method": "sigmoid",
+    "threshold": 0.007354529470419046,
+    "selection_status": "eligible_on_development",
+    "test_status": "test_constraints_not_met",
+    "research_prototype": true,
+    "artifact_sha256": "25f81d9af911402d6940fa1327bba2592768caa4cad728f70713c966b7f03b36"
+  },
+  "sample_size": 500,
+  "method": "catboost_native_shap",
+  "units": "raw_model_log_odds",
+  "max_additivity_error": 4.796163466380676e-14,
+  "interpretation": "SHAP contributions explain the raw CatBoost score relative to its expected output, not changes in calibrated probability or causal effects.",
+  "elapsed_seconds": 2.1051764999974694,
+  "feature_importance": [
+    {
+      "feature": "amt",
+      "label": "Transaction amount",
+      "mean_abs_shap": 3.573385902053794,
+      "mean_signed_shap": -3.4427925881993757,
+      "positive_fraction": 0.05,
+      "negative_fraction": 0.95
+    },
+    {
+      "feature": "category",
+      "label": "Merchant category",
+      "mean_abs_shap": 1.9695261409053415,
+      "mean_signed_shap": -1.7702444383768363,
+      "positive_fraction": 0.094,
+      "negative_fraction": 0.906
+    },
+    {
+      "feature": "is_night",
+      "label": "Night transaction",
+      "mean_abs_shap": 0.8831297998612827,
+      "mean_signed_shap": -0.4846578706791018,
+      "positive_fraction": 0.268,
+      "negative_fraction": 0.732
+    },
+    {
+      "feature": "hour",
+      "label": "Transaction hour",
+      "mean_abs_shap": 0.3645938467651609,
+      "mean_signed_shap": -0.2767302152453881,
+      "positive_fraction": 0.216,
+      "negative_fraction": 0.784
+    },
+    {
+      "feature": "job",
+      "label": "Occupation",
+      "mean_abs_shap": 0.3552663399993757,
+      "mean_signed_shap": -0.3277189021442403,
+      "positive_fraction": 0.08,
+      "negative_fraction": 0.92
+    },
+    {
+      "feature": "age",
+      "label": "Customer age",
+      "mean_abs_shap": 0.33767696435912425,
+      "mean_signed_shap": -0.18449881442707722,
+      "positive_fraction": 0.286,
+      "negative_fraction": 0.714
+    },
+    {
+      "feature": "city_pop",
+      "label": "City population",
+      "mean_abs_shap": 0.30428482082944386,
+      "mean_signed_shap": -0.04343181113112556,
+      "positive_fraction": 0.51,
+      "negative_fraction": 0.49
+    },
+    {
+      "feature": "merchant",
+      "label": "Merchant",
+      "mean_abs_shap": 0.20532616908135096,
+      "mean_signed_shap": -0.03852586074296749,
+      "positive_fraction": 0.468,
+      "negative_fraction": 0.532
+    },
+    {
+      "feature": "gender",
+      "label": "Gender",
+      "mean_abs_shap": 0.1278891639996728,
+      "mean_signed_shap": -0.04637588785587091,
+      "positive_fraction": 0.402,
+      "negative_fraction": 0.598
+    },
+    {
+      "feature": "day_of_week",
+      "label": "Day of week",
+      "mean_abs_shap": 0.11927417929131587,
+      "mean_signed_shap": -0.021403588613993916,
+      "positive_fraction": 0.564,
+      "negative_fraction": 0.436
+    },
+    {
+      "feature": "dist_to_merchant",
+      "label": "Distance to merchant (km)",
+      "mean_abs_shap": 0.06871621997532214,
+      "mean_signed_shap": -0.027627224175478332,
+      "positive_fraction": 0.48,
+      "negative_fraction": 0.52
+    }
+  ],
+  "sample_source": "original_training_split",
+  "sampling_seed": 42,
+  "sample_fraud_count": 5,
+  "sampling": "uniform_without_replacement"
+}

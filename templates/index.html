@@ -1,515 +1,1908 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fraud Detection System</title>
-    
-    <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
-    
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 20px;
-        }
-        
-        .main-container {
-            max-width: 900px;
-            margin: 0 auto;
-        }
-        
-        .header {
-            text-align: center;
-            color: white;
-            margin-bottom: 30px;
-            animation: fadeInDown 0.8s ease;
-        }
-        
-        .header h1 {
-            font-size: 2.5rem;
-            font-weight: 700;
-            margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
-        }
-        
-        .header p {
-            font-size: 1.1rem;
-            opacity: 0.9;
-        }
-        
-        .card {
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-            overflow: hidden;
-            animation: fadeInUp 0.8s ease;
-        }
-        
-        .card-header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 25px;
-            border: none;
-        }
-        
-        .card-header h3 {
-            margin: 0;
-            font-size: 1.5rem;
-            font-weight: 600;
-        }
-        
-        .card-body {
-            padding: 30px;
-        }
-        
-        .form-label {
-            font-weight: 600;
-            color: #333;
-            margin-bottom: 8px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        
-        .form-label i {
-            color: #667eea;
-        }
-        
-        .form-control, .form-select {
-            border: 2px solid #e0e0e0;
-            border-radius: 10px;
-            padding: 12px 15px;
-            font-size: 0.95rem;
-            transition: all 0.3s ease;
-        }
-        
-        .form-control:focus, .form-select:focus {
-            border-color: #667eea;
-            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.15);
-        }
-        
-        .form-row {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 20px;
-            margin-bottom: 20px;
-        }
-        
-        .btn-predict {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            padding: 15px 40px;
-            font-size: 1.1rem;
-            font-weight: 600;
-            border-radius: 10px;
-            width: 100%;
-            transition: all 0.3s ease;
-            cursor: pointer;
-            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
-        }
-        
-        .btn-predict:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
-        }
-        
-        .btn-predict:active {
-            transform: translateY(0);
-        }
-        
-        .btn-predict:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
-        
-        .result-box {
-            margin-top: 30px;
-            padding: 25px;
-            border-radius: 15px;
-            animation: slideIn 0.5s ease;
-            display: none;
-        }
-        
-        .result-safe {
-            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
-            color: white;
-        }
-        
-        .result-fraud {
-            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
-            color: white;
-        }
-        
-        .result-box h4 {
-            font-size: 1.8rem;
-            font-weight: 700;
-            margin-bottom: 15px;
-        }
-        
-        .result-details {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-            margin-top: 20px;
-        }
-        
-        .result-item {
-            background: rgba(255, 255, 255, 0.2);
-            padding: 15px;
-            border-radius: 10px;
-            backdrop-filter: blur(10px);
-        }
-        
-        .result-item label {
-            font-size: 0.85rem;
-            opacity: 0.9;
-            display: block;
-            margin-bottom: 5px;
-        }
-        
-        .result-item value {
-            font-size: 1.3rem;
-            font-weight: 700;
-            display: block;
-        }
-        
-        .spinner {
-            display: none;
-            text-align: center;
-            margin: 20px 0;
-        }
-        
-        .spinner-border {
-            width: 3rem;
-            height: 3rem;
-            color: #667eea;
-        }
-        
-        @keyframes fadeInDown {
-            from {
-                opacity: 0;
-                transform: translateY(-30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-        
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-        
-        @keyframes slideIn {
-            from {
-                opacity: 0;
-                transform: scale(0.95);
-            }
-            to {
-                opacity: 1;
-                transform: scale(1);
-            }
-        }
-        
-        .info-badge {
-            display: inline-block;
-            background: #e3f2fd;
-            color: #1976d2;
-            padding: 8px 15px;
-            border-radius: 20px;
-            font-size: 0.85rem;
-            margin-top: 10px;
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>FraudLens | Transaction intelligence</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%231b4d45'/%3E%3Cpath d='M20 7 31 12v9c0 6-5 10-11 13-6-3-11-7-11-13v-9z' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='m15 20 4 4 7-8' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+:root {
+    --bg: #f4f6f7;
+    --surface: #fff;
+    --ink: #182923;
+    --muted: #5e706c;
+    --line: #dce5e2;
+    --accent: #1b6555;
+    --accent-dark: #164c40;
+    --soft: #eaf5ef;
+    --red: #a43b35;
+    --red-bg: #fff0ed;
+    --blue: #27638c;
+    --amber: #805414;
+    --amber-bg: #fff8e9;
+    --radius: 14px;
+    font-family: Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+}
+
+button,input,select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: .55;
+}
+
+a {
+    color: var(--accent);
+}
+
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible {
+    outline: 3px solid #76b5a2;
+    outline-offset: 3px;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.skip {
+    position: absolute;
+    left: -10000px;
+    top: 8px;
+    background: #fff;
+    padding: 12px;
+    z-index: 5;
+}
+
+.skip:focus {
+    left: 12px;
+}
+
+.shell {
+    display: grid;
+    grid-template-columns: 224px minmax(0,1fr);
+    min-height: 100vh;
+}
+
+.sidebar {
+    background: #fcfdfc;
+    border-right: 1px solid var(--line);
+    padding: 28px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 38px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 0 8px;
+}
+
+.brand-icon {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    background: var(--accent-dark);
+    color: white;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+}
+
+.brand strong {
+    font-size: 20px;
+    letter-spacing: -.9px;
+    display: block;
+    line-height: 1.2;
+}
+
+.brand small {
+    font-size: 10px;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.eyebrow {
+    font-size: 10px;
+    font-weight: 750;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.nav-label {
+    padding: 0 12px;
+    margin-bottom: 10px;
+}
+
+.nav {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.nav button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    text-align: left;
+    color: var(--muted);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.nav button:hover {
+    background: #f1f5f3;
+}
+
+.nav button[aria-current="page"] {
+    background: var(--soft);
+    color: var(--accent-dark);
+    box-shadow: inset 3px 0 var(--accent);
+}
+
+.icon {
+    width: 19px;
+    height: 19px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.sidefoot {
+    margin-top: auto;
+    padding: 12px 10px;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.sidefoot strong {
+    color: var(--ink);
+    display: block;
+    margin: 5px 0;
+}
+
+.workspace {
+    min-width: 0;
+}
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    padding: 16px 34px;
+    min-height: 66px;
+}
+
+.breadcrumb {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.breadcrumb strong {
+    color: var(--ink);
+    font-weight: 600;
+}
+
+.status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border: 1px solid var(--line);
+    background: #fff;
+    border-radius: 30px;
+    padding: 6px 11px;
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #9ca9a4;
+}
+
+.status.online .dot {
+    background: #26805d;
+}
+
+.status.offline .dot {
+    background: var(--red);
+}
+
+.content {
+    max-width: 1510px;
+    margin: auto;
+    padding: 30px 34px 40px;
+}
+
+.hero {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 22px;
+}
+
+.hero h1 {
+    font-size: clamp(25px,2.7vw,36px);
+    letter-spacing: -1.3px;
+    line-height: 1.14;
+    margin: 7px 0 8px;
+    font-weight: 720;
+}
+
+.hero p,.muted {
+    color: var(--muted);
+}
+
+.hero p {
+    margin: 0;
+    max-width: 690px;
+}
+
+.tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 6px 10px;
+    color: var(--muted);
+    font-size: 12px;
+    white-space: nowrap;
+    background: white;
+}
+
+.notice {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    background: var(--amber-bg);
+    border: 1px solid #eadbb9;
+    border-radius: 9px;
+    color: var(--amber);
+    padding: 12px 14px;
+    font-size: 12px;
+    margin-bottom: 20px;
+}
+
+.notice .icon {
+    margin-top: 1px;
+}
+
+.notice strong {
+    font-weight: 700;
+}
+
+.metric-grid {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.metric {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 14px 16px;
+    min-width: 0;
+}
+
+.metric .label {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 550;
+}
+
+.metric strong {
+    display: block;
+    font-size: 23px;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -.65px;
+    margin: 4px 0;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.metric small {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.analysis-grid {
+    display: grid;
+    grid-template-columns: minmax(0,1.12fr) minmax(0,1fr);
+    gap: 18px;
+    align-items: start;
+}
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    min-width: 0;
+    box-shadow: 0 2px 4px #172b2104;
+}
+
+.card-header {
+    padding: 19px 21px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.card-header h2,.card-header h3 {
+    font-size: 16px;
+    line-height: 1.3;
+    letter-spacing: -.3px;
+    margin: 0 0 4px;
+}
+
+.card-header p {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 0;
+}
+
+.card-body {
+    padding: 20px 21px;
+}
+
+.buttons {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 39px;
+    border-radius: 8px;
+    padding: 9px 13px;
+    font-weight: 650;
+    font-size: 12px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.button:hover:not(:disabled) {
+    background: #f1f6f3;
+}
+
+.button.primary {
+    background: var(--accent-dark);
+    color: white;
+    border-color: var(--accent-dark);
+}
+
+.button.primary:hover:not(:disabled) {
+    background: #0f4035;
+}
+
+.button.small {
+    min-height: 32px;
+    padding: 6px 10px;
+    font-size: 11px;
+}
+
+.button .icon {
+    width: 16px;
+    height: 16px;
+}
+
+.form-section {
+    margin: 0 0 18px;
+    border: 0;
+    padding: 0;
+    min-width: 0;
+}
+
+.form-section legend {
+    padding: 0;
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--ink);
+    margin-bottom: 11px;
+    display: block;
+    width: 100%;
+}
+
+.section-num {
+    color: var(--accent);
+    font-size: 10px;
+    letter-spacing: .06em;
+    margin-right: 7px;
+}
+
+.fields {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 12px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.field.full {
+    grid-column: 1/-1;
+}
+
+.field label {
+    font-size: 12px;
+    color: #42564f;
+    font-weight: 600;
+}
+
+.field input,.field select {
+    width: 100%;
+    min-width: 0;
+    min-height: 39px;
+    border: 1px solid #cfdad6;
+    background: #fff;
+    border-radius: 7px;
+    padding: 8px 10px;
+    color: var(--ink);
+    font-size: 13px;
+}
+
+.field input::placeholder {
+    color: #87958f;
+}
+
+.field input:hover {
+    border-color: #8ca69a;
+}
+
+.field small,.helper {
+    font-size: 11px;
+    color: var(--muted);
+    margin: 0;
+}
+
+.form-section+.form-section {
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+}
+
+.form-actions {
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.form-actions .primary {
+    flex: 1;
+    min-width: 155px;
+}
+
+.hint {
+    font-size: 11px;
+    color: var(--muted);
+    margin: 11px 0 0;
+}
+
+.message {
+    padding: 11px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    background: #f0f5f3;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+    margin-bottom: 12px;
+}
+
+.message.error {
+    background: var(--red-bg);
+    color: var(--red);
+    border: 1px solid #f0c8c3;
+}
+
+.message.info {
+    background: #edf4f8;
+    color: #28536d;
+}
+
+.empty {
+    min-height: 285px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 28px 14px;
+    color: var(--muted);
+}
+
+.empty-icon {
+    display: grid;
+    place-items: center;
+    background: #edf3ef;
+    color: var(--accent);
+    height: 58px;
+    width: 58px;
+    border-radius: 15px;
+    margin-bottom: 15px;
+}
+
+.empty-icon .icon {
+    height: 29px;
+    width: 29px;
+}
+
+.empty h3 {
+    color: var(--ink);
+    font-size: 16px;
+    margin: 0 0 7px;
+}
+
+.empty p {
+    font-size: 12px;
+    max-width: 260px;
+    margin: 0;
+}
+
+.empty-steps {
+    font-size: 11px;
+    margin-top: 20px;
+    color: var(--muted);
+    line-height: 1.8;
+}
+
+.decision {
+    border: 1px solid #cfe5d7;
+    background: #f0f8f3;
+    border-radius: 10px;
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.decision.flag {
+    background: var(--amber-bg);
+    border-color: #e6d2aa;
+}
+
+.decision-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    flex: none;
+    background: #d9eddf;
+    color: #20633e;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.flag .decision-mark {
+    background: #f5e2b8;
+    color: var(--amber);
+}
+
+.decision h3 {
+    font-size: 17px;
+    margin: 0;
+    letter-spacing: -.3px;
+}
+
+.decision p {
+    margin: 3px 0 0;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.score-area {
+    padding: 17px 0 15px;
+    border-bottom: 1px solid var(--line);
+}
+
+.score {
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(25px,3vw,36px);
+    letter-spacing: -1.2px;
+    font-weight: 720;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.label {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.score-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: end;
+}
+
+.score-side {
+    text-align: right;
+}
+
+.score-side strong {
+    display: block;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+
+.meter {
+    position: relative;
+    height: 12px;
+    border-radius: 4px;
+    background: #f2dfb8;
+    margin: 20px 5px 7px;
+    overflow: visible;
+}
+
+.meter-zone {
+    background: #b9dec9;
+    height: 100%;
+    border-radius: 4px 0 0 4px;
+}
+
+.meter-line {
+    position: absolute;
+    width: 2px;
+    height: 22px;
+    background: #46574f;
+    top: -5px;
+    transform: translateX(-1px);
+}
+
+.meter-point {
+    position: absolute;
+    top: 50%;
+    width: 12px;
+    height: 12px;
+    border: 2px solid white;
+    background: #213a32;
+    box-shadow: 0 0 0 1px #213a32;
+    border-radius: 50%;
+    transform: translate(-50%,-50%);
+}
+
+.meter-labels {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 10px;
+    color: var(--muted);
+}
+
+.score-note {
+    font-size: 11px;
+    color: var(--muted);
+    margin: 8px 0 0;
+}
+
+.meta-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 10px;
+    padding: 14px 0;
+}
+
+.meta-grid strong {
+    font-size: 13px;
+    display: block;
+    overflow-wrap: anywhere;
+}
+
+.subhead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 6px 0 12px;
+}
+
+.subhead h3 {
+    font-size: 14px;
+    margin: 0;
+}
+
+.subhead select {
+    border: 1px solid var(--line);
+    background: white;
+    border-radius: 6px;
+    padding: 5px;
+    font-size: 11px;
+    max-width: 135px;
+}
+
+.legend {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 10px;
+    color: var(--muted);
+    margin: 0 0 12px;
+}
+
+.legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.swatch {
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    display: inline-block;
+}
+
+.positive {
+    background: var(--red);
+}
+
+.negative {
+    background: var(--blue);
+}
+
+.shap-list {
+    display: grid;
+    gap: 12px;
+}
+
+.shap-row {
+    min-width: 0;
+}
+
+.shap-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.shap-head span {
+    overflow-wrap: anywhere;
+}
+
+.shap-value {
+    font-variant-numeric: tabular-nums;
+    flex: none;
+}
+
+.shap-detail {
+    color: var(--muted);
+    font-size: 10px;
+    overflow-wrap: anywhere;
+}
+
+.shap-track {
+    position: relative;
+    height: 11px;
+    background: #f1f4f3;
+    border-radius: 3px;
+    margin-top: 5px;
+}
+
+.shap-track::after {
+    content: "";
+    position: absolute;
+    top: -2px;
+    bottom: -2px;
+    left: 50%;
+    width: 1px;
+    background: #95a7a0;
+}
+
+.shap-bar {
+    position: absolute;
+    height: 100%;
+    border-radius: 2px;
+    z-index: 1;
+}
+
+.shap-axis {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 6px;
+}
+
+.explain-note {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.55;
+    margin: 12px 0;
+}
+
+.details {
+    border-top: 1px solid var(--line);
+    padding-top: 12px;
+    margin-top: 14px;
+}
+
+.details summary {
+    font-weight: 650;
+    color: var(--accent-dark);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.code {
+    font-family: ui-monospace,SFMono-Regular,Consolas,monospace;
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+
+.result-footer {
+    border-top: 1px solid var(--line);
+    padding-top: 10px;
+    font-size: 10px;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
+
+.stack {
+    display: grid;
+    gap: 18px;
+}
+
+.batch-grid {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) minmax(0,1.1fr);
+    gap: 18px;
+    align-items: start;
+}
+
+.upload {
+    padding: 24px;
+    border: 1px dashed #a7bcb1;
+    border-radius: 10px;
+    background: #f8fbf9;
+    text-align: center;
+}
+
+.upload input {
+    max-width: 100%;
+    font-size: 12px;
+    margin: 10px 0;
+}
+
+.upload .icon {
+    height: 30px;
+    width: 30px;
+    color: var(--accent);
+}
+
+.upload strong {
+    display: block;
+    margin: 8px 0 0;
+}
+
+.upload p {
+    margin: 4px 0;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.field-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 10px 0;
+}
+
+.field-tags code {
+    background: #f2f5f3;
+    border: 1px solid var(--line);
+    padding: 3px 6px;
+    border-radius: 4px;
+    font-size: 10px;
+    overflow-wrap: anywhere;
+}
+
+.batch-actions {
+    margin-top: 14px;
+}
+
+.table-wrap {
+    overflow: auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    max-height: 500px;
+}
+
+.table-wrap table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+th,td {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--line);
+    font-variant-numeric: tabular-nums;
+}
+
+th {
+    color: var(--muted);
+    font-size: 11px;
+    background: #f6f8f7;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+tr:last-child td {
+    border-bottom: 0;
+}
+
+.pill {
+    display: inline-flex;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 5px;
+    font-weight: 650;
+    background: #e8f3eb;
+    color: #225d3c;
+}
+
+.pill.flag {
+    background: #fff1d7;
+    color: #805414;
+}
+
+.model-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    align-items: start;
+}
+
+.definition {
+    margin: 0;
+    display: grid;
+    grid-template-columns: minmax(100px, .8fr) minmax(0,1.2fr);
+    gap: 0;
+}
+
+.definition dt,.definition dd {
+    margin: 0;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.definition dt {
+    color: var(--muted);
+}
+
+.definition dd {
+    font-weight: 600;
+    text-align: right;
+}
+
+.definition dt:last-of-type,.definition dd:last-of-type {
+    border-bottom: 0;
+}
+
+.model-metrics {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+}
+
+.model-metrics .metric {
+    padding: 12px;
+    background: #f8faf9;
+}
+
+.model-metrics .metric strong {
+    font-size: 20px;
+}
+
+.footer {
+    color: var(--muted);
+    font-size: 11px;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 22px;
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+    flex-wrap: wrap;
+}
+
+.spinner {
+    width: 14px;
+    height: 14px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion:reduce) {
+    .spinner {
+        animation: none;
+    }
+}
+
+@media (max-width:1150px) {
+    .shell {
+        grid-template-columns: 190px minmax(0,1fr);
+    }
+    .sidebar {
+        padding: 24px 13px;
+    }
+    .content {
+        padding: 26px 24px;
+    }
+    .topbar {
+        padding: 15px 24px;
+    }
+    .analysis-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+    .card-header,.card-body {
+        padding: 17px;
+    }
+    .model-metrics {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width:930px) {
+    .shell {
+        display: block;
+    }
+    .sidebar {
+        height: auto;
+        position: static;
+        flex-direction: row;
+        align-items: center;
+        gap: 18px;
+        padding: 15px 22px;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+        flex-wrap: wrap;
+    }
+    .sidebar .nav-label,.sidefoot {
+        display: none;
+    }
+    .nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+    .nav button {
+        font-size: 12px;
+        padding: 8px 10px;
+    }
+    .nav button[aria-current="page"] {
+        box-shadow: none;
+    }
+    .brand {
+        padding: 0;
+    }
+    .analysis-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+    .content {
+        padding: 22px;
+    }
+    .topbar {
+        padding: 11px 22px;
+    }
+}
+
+@media (max-width:720px) {
+    .analysis-grid,.batch-grid,.model-grid {
+        grid-template-columns: 1fr;
+    }
+    .hero {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 10px;
+    }
+    .metric-grid {
+        gap: 7px;
+    }
+    .metric {
+        padding: 10px;
+    }
+    .metric strong {
+        font-size: 18px;
+    }
+    .metric .label {
+        font-size: 10px;
+    }
+    .metric small {
+        font-size: 10px;
+    }
+    .content {
+        padding: 18px 14px;
+    }
+    .topbar {
+        padding: 10px 14px;
+    }
+    .sidebar {
+        padding: 13px 14px;
+        gap: 10px;
+    }
+    .nav {
+        width: 100%;
+    }
+    .nav button {
+        flex: 1;
+        justify-content: center;
+        padding: 9px 5px;
+        gap: 5px;
+        font-size: 11px;
+    }
+    .nav .icon {
+        width: 16px;
+        height: 16px;
+    }
+    .card-header,.card-body {
+        padding: 15px;
+    }
+    .model-metrics {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+}
+
+@media (max-width:480px) {
+    .sidebar>div:nth-child(2) {
+        width: 100%;
+    }
+    .nav {
+        display: grid;
+        grid-template-columns: repeat(3,minmax(0,1fr));
+    }
+    .nav button {
+        white-space: normal;
+        line-height: 1.25;
+        min-width: 0;
+    }
+    .metric-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+    .metric-grid:not(.model-metrics)>.metric:last-child {
+        grid-column: 1/-1;
+    }
+    .field:has(#amt),.field:has(#trans_date_trans_time) {
+        grid-column: 1/-1;
+    }
+    .metric strong {
+        font-size: 19px;
+    }
+    .metric-grid.model-metrics {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+}
+
+@media (max-width:375px) {
+    .fields {
+        grid-template-columns: 1fr;
+    }
+    .metric-grid {
+        grid-template-columns: 1fr;
+    }
+    .model-metrics {
+        grid-template-columns: 1fr 1fr;
+    }
+    .brand small {
+        font-size: 9px;
+    }
+    .score-row {
+        flex-wrap: wrap;
+    }
+    .score-side {
+        text-align: left;
+    }
+}
+/* Local searchable reference choices and location picker. */
+.choice-line {display:flex;gap:6px;align-items:center;min-width:0}
+.choice-line input {flex:1;min-width:0}
+.choice-line .button {flex-shrink:0;white-space:nowrap}
+.choice-list {margin-top:4px;min-height:110px!important;padding:3px!important}
+.choice-count {font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.location-panel {border:1px solid var(--line);border-radius:8px;padding:12px;display:grid;gap:8px;min-width:0}
+.location-panel h3 {font-size:13px;margin:0}
+.location-status {font-size:12px;color:var(--muted);overflow-wrap:anywhere;margin:0}
+.location-panel details {font-size:12px;color:var(--muted)}
+.location-panel summary {cursor:pointer;font-weight:600;color:var(--ink)}
+.location-panel details p {margin:8px 0}
+.location-panel a {color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+.location-panel .choice-line {margin-top:5px}
+.location-panel .field {gap:5px}
+#referenceStatus {margin:0 0 12px;font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+#locationDistance {margin:0;font-size:12px;color:var(--muted)}
+@media(max-width:480px){.choice-line .button {padding:7px 9px;font-size:11px}.location-panel{padding:10px}}
+
+/* Final review workspace */
+:root {--bg:#f3f6f5;--line:#dce5e0;--radius:16px;--accent-dark:#123e35;--accent:#236652}
+@media(min-width:931px){.shell{grid-template-columns:232px minmax(0,1fr)}.sidebar{background:#123e35;color:#fff;border:none}.brand-icon{background:#ffffff18}.brand small,.sidebar .eyebrow,.sidefoot{color:#c1d7cd}.nav button{color:#d7e6df}.nav button:hover{background:#ffffff12}.nav button[aria-current="page"]{background:#ffffff18;color:white;box-shadow:inset 3px 0 #8dd3b0}.sidefoot{border-top:1px solid #ffffff28}.sidefoot strong{color:white}.content{max-width:1440px}.analysis-grid{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}}
+.card{box-shadow:0 5px 20px #172b2108}.hero{margin-bottom:24px}.card-header h2{font-size:17px}.location-panel{background:#f8faf9}.section-num{color:var(--accent)}
+.priority-display{text-align:right}.priority-label{display:inline-block;border-radius:6px;padding:5px 9px;font-size:12px;font-weight:700;line-height:1.4}.priority-display strong{display:block;margin-top:5px}.priority-none{--tier:#236e55;--tint:#eaf5ef}.priority-standard{--tier:#8a6415;--tint:#fff7dc}.priority-elevated{--tier:#a45c18;--tint:#fff0df}.priority-high{--tier:#b54931;--tint:#fcebe4}.priority-critical{--tier:#9c293b;--tint:#fce6eb}.priority-unknown{--tier:#54645d;--tint:#eef2ef}.priority-label,.decision[class*="priority-"]{background:var(--tint);color:var(--tier);border-color:var(--tier)}.decision[class*="priority-"] .decision-mark{background:var(--tier);color:white}.decision p{color:var(--ink)}.probability-track,.risk-track{background:#e5ebe7;height:10px;border-radius:6px;overflow:hidden}.probability-track{margin:18px 0 7px}.probability-track>div,.risk-track>div{background:var(--tier);height:100%;border-radius:6px}.score{font-size:clamp(28px,3.6vw,44px)}.score-area{margin-bottom:20px}.input-warnings{border:1px solid #e7d2a5;background:#fff9ec;padding:12px;border-radius:8px;color:#765216;font-size:12px;margin-bottom:18px}.input-warnings ul{padding-left:18px;margin:6px 0}.input-warnings p{margin:0}.technical-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:18px;align-items:start}.technical-grid>section:first-child{grid-column:1/-1}.risk-bars{display:grid;gap:10px;margin:18px 0}.risk-bar-row{display:grid;grid-template-columns:90px 1fr 78px;align-items:center;gap:10px;font-size:12px}.risk-bar-row strong{text-align:right;font-variant-numeric:tabular-nums}.technical-subtitle{font-size:14px;margin-top:20px}.priority-summary{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}.pipeline{display:flex;flex-wrap:wrap;gap:8px}.pipeline span{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#f7faf8;font-size:12px}.pipeline span:not(:last-child)::after{content:' →';color:var(--muted)}
+@media(max-width:720px){.technical-grid{grid-template-columns:1fr}.risk-bar-row{grid-template-columns:78px 1fr 70px}.score-row{align-items:flex-start}.priority-display{text-align:right}}
+
+</style>
 </head>
 <body>
-    <div class="main-container">
-        <!-- Header -->
-        <div class="header">
-            <h1><i class="fas fa-shield-alt"></i> Fraud Detection System</h1>
-            <p>Advanced ML-powered transaction analysis</p>
-        </div>
-        
-        <!-- Main Card -->
-        <div class="card">
-            <div class="card-header">
-                <h3><i class="fas fa-credit-card"></i> Transaction Details</h3>
-            </div>
-            
-            <div class="card-body">
-                <form id="fraudForm">
-                    <!-- Row 1 -->
-                    <div class="form-row">
-                        <div>
-                            <label class="form-label">
-                                <i class="fas fa-calendar-alt"></i>
-                                Transaction Date & Time
-                            </label>
-                            <input type="datetime-local" class="form-control" id="trans_date_trans_time" required>
-                        </div>
-                        
-                        <div>
-                            <label class="form-label">
-                                <i class="fas fa-dollar-sign"></i>
-                                Amount
-                            </label>
-                            <input type="number" class="form-control" id="amt" step="0.01" placeholder="125.50" required>
-                        </div>
-                    </div>
-                    
-                    <!-- Row 2 -->
-                    <div class="form-row">
-                        <div>
-                            <label class="form-label">
-                                <i class="fas fa-store"></i>
-                                Merchant
-                            </label>
-                            <input type="text" class="form-control" id="merchant" placeholder="Amazon" required>
-                        </div>
-                        
-                        <div>
-                            <label class="form-label">
-                                <i class="fas fa-tag"></i>
-                                Category
-                            </label>
-                            <select class="form-select" id="category" required>
-                                <option value="">Select Category</option>
-                                <option value="shopping_net">Online Shopping</option>
-                                <option value="shopping_pos">In-Store Shopping</option>
-                                <option value="grocery_pos">Grocery</option>
-                                <option value="gas_transport">Gas & Transport</option>
-                                <option value="entertainment">Entertainment</option>
-                                <option value="food_dining">Food & Dining</option>
-                                <option value="health_fitness">Health & Fitness</option>
-                                <option value="travel">Travel</option>
-                                <option value="personal_care">Personal Care</option>
-                                <option value="kids_pets">Kids & Pets</option>
-                                <option value="home">Home</option>
-                                <option value="misc_net">Miscellaneous Online</option>
-                                <option value="misc_pos">Miscellaneous In-Store</option>
-                            </select>
-                        </div>
-                    </div>
-                    
-                    <!-- Row 3 -->
-                    <div class="form-row">
-                        <div>
-                            <label class="form-label">
-                                <i class="fas fa-user"></i>
-                                Gender
-                            </label>
-                            <select class="form-select" id="gender" required>
-                                <option value="">Select Gender</option>
-                                <option value="M">Male</option>
-                                <option value="F">Female</option>
-                            </select>
-                        </div>
-                        
-                        <div>
-                            <label class="form-label">
-                                <i class="fas fa-briefcase"></i>
-                                Job
-                            </label>
-                            <input type="text" class="form-control" id="job" placeholder="Software Developer" required>
-                        </div>
-                    </div>
-                    
-                    <!-- Row 4 -->
-                    <div class="form-row">
-                        <div>
-                            <label class="form-label">
-                                <i class="fas fa-birthday-cake"></i>
-                                Date of Birth
-                            </label>
-                            <input type="date" class="form-control" id="dob" required>
-                        </div>
-                        
-                        <div>
-                            <label class="form-label">
-                                <i class="fas fa-city"></i>
-                                City Population
-                            </label>
-                            <input type="number" class="form-control" id="city_pop" placeholder="50000" required>
-                        </div>
-                    </div>
-                    
-                    <!-- Row 5: Location -->
-                    <div class="form-row">
-                        <div>
-                            <label class="form-label">
-                                <i class="fas fa-map-marker-alt"></i>
-                                Customer Latitude
-                            </label>
-                            <input type="number" class="form-control" id="lat" step="0.0001" placeholder="40.7128" required>
-                        </div>
-                        
-                        <div>
-                            <label class="form-label">
-                                <i class="fas fa-map-marker-alt"></i>
-                                Customer Longitude
-                            </label>
-                            <input type="number" class="form-control" id="long" step="0.0001" placeholder="-74.0060" required>
-                        </div>
-                    </div>
-                    
-                    <!-- Row 6: Merchant Location -->
-                    <div class="form-row">
-                        <div>
-                            <label class="form-label">
-                                <i class="fas fa-store-alt"></i>
-                                Merchant Latitude
-                            </label>
-                            <input type="number" class="form-control" id="merch_lat" step="0.0001" placeholder="40.7580" required>
-                        </div>
-                        
-                        <div>
-                            <label class="form-label">
-                                <i class="fas fa-store-alt"></i>
-                                Merchant Longitude
-                            </label>
-                            <input type="number" class="form-control" id="merch_long" step="0.0001" placeholder="-73.9855" required>
-                        </div>
-                    </div>
-                    
-                    <div class="info-badge">
-                        <i class="fas fa-info-circle"></i> All fields are required for accurate prediction
-                    </div>
-                    
-                    <!-- Submit Button -->
-                    <button type="submit" class="btn-predict mt-4">
-                        <i class="fas fa-search"></i> Check Transaction
-                    </button>
-                </form>
-                
-                <!-- Loading Spinner -->
-                <div class="spinner" id="spinner">
-                    <div class="spinner-border" role="status">
-                        <span class="visually-hidden">Loading...</span>
-                    </div>
-                    <p class="mt-2">Analyzing transaction...</p>
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+  <aside class="sidebar" aria-label="Application navigation">
+    <div class="brand"><div class="brand-icon"><svg class="icon" viewBox="0 0 24 24" style="width:26px;height:26px" aria-hidden="true"><path d="M12 2 21 6v6c0 5-4 8-9 10-5-2-9-5-9-10V6Z"/><path d="m8 12 3 3 5-6"/></svg></div><div><strong>FraudLens</strong><small>Transaction intelligence</small></div></div>
+    <div><div class="nav-label eyebrow">Workspace</div><nav class="nav" aria-label="Dashboard views">
+      <button type="button" data-view="screen" aria-current="page" aria-controls="screen"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM3 9h18M7 14h4m-4 3h7"/></svg>Analyze transaction</button>
+      <button type="button" data-view="batch" aria-controls="batch"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6m-6 4h6m-6 4h6"/></svg>Batch screening</button>
+      <button type="button" data-view="model" aria-controls="model"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4m0 16h16M8 16v-4m4 4V7m4 9v-6"/></svg>Technical insights</button>
+    </nav></div>
+    <div class="sidefoot"><span class="eyebrow">FraudLens</span><strong>Review workspace</strong>Local transaction screening.<br>No transaction history is stored.</div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar"><div class="breadcrumb">Workspace / <strong id="breadcrumb">Transaction analysis</strong></div><button class="status" id="connection" type="button" title="Refresh API connection" aria-live="polite"><span class="dot"></span><span id="connectionText">Connecting…</span></button></header>
+    <main class="content" id="main" tabindex="-1">
+      <div class="hero"><div><div class="eyebrow">Transaction intelligence</div><h1 id="pageTitle">Transaction analysis</h1><p id="pageDescription">Screen a transaction and understand the factors behind the model's decision.</p></div></div>
+      <noscript><div class="message error">Enable JavaScript to use transaction screening and explanations.</div></noscript><div id="connectionError" class="message error" role="alert" hidden></div>
+      <section id="screen" aria-label="Single transaction analysis">
+        <div class="analysis-grid">
+          <section class="card" aria-labelledby="formTitle">
+            <div class="card-header"><div><h2 id="formTitle">Transaction details</h2><p>Enter the payment, customer and location details.</p></div><button type="button" class="button small" id="loadExample">Load example</button></div>
+            <div class="card-body"><form id="transactionForm">
+              <div class="message info" id="exampleNotice" hidden>Unlabelled synthetic example loaded. Its actual fraud status is unknown.</div>
+              <p id="referenceStatus" role="status" hidden>Loading reference choices…</p>
+              <fieldset class="form-section"><legend><span class="section-num">01</span> Payment information</legend><div class="fields">
+                <div class="field"><label for="amt">Amount (dataset units)</label><input id="amt" name="amt" type="number" min="0" step="any" placeholder="139.25" required></div>
+                <div class="field"><label for="trans_date_trans_time">Transaction date &amp; time</label><input id="trans_date_trans_time" name="trans_date_trans_time" type="datetime-local" step="1" required></div>
+                <div class="field full"><label for="merchant">Merchant</label><div class="choice-line"><input id="merchant" name="merchant" type="text" placeholder="Search or select merchant" required maxlength="256" autocomplete="off" ><button type="button" class="button small" id="merchantBrowse" aria-expanded="false" aria-controls="merchantChoices">Browse</button></div><select class="choice-list" id="merchantChoices" size="5" aria-label="Merchant options" hidden></select></div>
+                <div class="field full"><label for="category">Merchant category</label><div class="choice-line"><input id="category" name="category" type="text" placeholder="Search or select category" required maxlength="256" autocomplete="off" ><button type="button" class="button small" id="categoryBrowse" aria-expanded="false" aria-controls="categoryChoices">Browse</button></div><select class="choice-list" id="categoryChoices" size="5" aria-label="Merchant category options" hidden></select></div>
+              </div></fieldset>
+              <fieldset class="form-section"><legend><span class="section-num">02</span> Customer information</legend><div class="fields">
+                <div class="field"><label for="dob">Date of birth</label><input id="dob" name="dob" type="date" required></div>
+                <div class="field "><label for="gender">Gender</label><div class="choice-line"><input id="gender" name="gender" type="text" placeholder="Select gender" required maxlength="256" autocomplete="off" ><button type="button" class="button small" id="genderBrowse" aria-expanded="false" aria-controls="genderChoices">Browse</button></div><select class="choice-list" id="genderChoices" size="5" aria-label="Gender options" hidden></select></div>
+                <div class="field full"><label for="job">Occupation</label><div class="choice-line"><input id="job" name="job" type="text" placeholder="Search or select occupation" required maxlength="256" autocomplete="off" ><button type="button" class="button small" id="jobBrowse" aria-expanded="false" aria-controls="jobChoices">Browse</button></div><select class="choice-list" id="jobChoices" size="5" aria-label="Occupation options" hidden></select></div>
+              </div></fieldset>
+              <fieldset class="form-section"><legend><span class="section-num">03</span> Transaction geography</legend><div class="fields">
+                <div class="field full location-panel"><h3>Customer location</h3><div class="field"><label for="customerSearch">City / state search</label><div class="choice-line"><input id="customerSearch" type="search" placeholder="e.g. Albany, NY" autocomplete="off" aria-describedby="customerCount"><button class="button small" type="button" id="customerBrowse" aria-expanded="false" aria-controls="customerChoices">Browse</button></div><select id="customerChoices" class="choice-list" size="5" aria-label="Customer location options" hidden></select><small id="customerCount" class="choice-count" hidden></small></div>
+                  <p id="customerStatus" class="location-status" role="status">No location selected.</p>
+                  <details><summary>Use a more precise map pin instead</summary><p>Open <a href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">Google Maps</a>, find the location, right-click the exact point and click the coordinate pair to copy it. Paste it below. On mobile, drop a pin and copy its coordinates. Only the copied pair or a full map URL with an explicit coordinate query is accepted.</p><div class="field"><label for="customerPin">Copied map pin</label><div class="choice-line"><input id="customerPin" type="text" autocomplete="off" placeholder="Paste copied pin" maxlength="2048"><button type="button" class="button small" id="customerApply">Use pin</button></div></div><small>Maps is an external service; avoid entering sensitive customer addresses. No transaction data is sent automatically.</small></details>
+                  <div class="field"><label for="city_pop">City population</label><input id="city_pop" name="city_pop" type="number" min="0" max="9007199254740991" step="1" placeholder="25000" required><small>Filled from dataset when available; otherwise provide the known population.</small></div>
+                  <input id="lat" name="lat" type="hidden"><input id="long" name="long" type="hidden">
                 </div>
-                
-                <!-- Result Box -->
-                <div class="result-box" id="resultBox">
-                    <h4 id="resultTitle"></h4>
-                    <p id="resultMessage"></p>
-                    
-                    <div class="result-details">
-                        <div class="result-item">
-                            <label>Fraud Probability</label>
-                            <value id="probability">--</value>
-                        </div>
-                        <div class="result-item">
-                            <label>Risk Level</label>
-                            <value id="riskLevel">--</value>
-                        </div>
-                        <div class="result-item">
-                            <label>Transaction Amount</label>
-                            <value id="amount">--</value>
-                        </div>
-                    </div>
+                <div class="field full location-panel"><h3>Merchant transaction location</h3><div class="field"><label for="merchantLocationSearch">City / state search</label><div class="choice-line"><input id="merchantLocationSearch" type="search" placeholder="e.g. Albany, NY" autocomplete="off" aria-describedby="merchantLocationCount"><button class="button small" type="button" id="merchantLocationBrowse" aria-expanded="false" aria-controls="merchantLocationChoices">Browse</button></div><select id="merchantLocationChoices" class="choice-list" size="5" aria-label="Merchant transaction location options" hidden></select><small id="merchantLocationCount" class="choice-count" hidden></small></div>
+                  <p id="merchantLocationStatus" class="location-status" role="status">No location selected.</p>
+                  <details><summary>Use a more precise map pin instead</summary><p>Open <a href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">Google Maps</a>, find the location, right-click the exact point and click the coordinate pair to copy it. Paste it below. On mobile, drop a pin and copy its coordinates. Only the copied pair or a full map URL with an explicit coordinate query is accepted.</p><div class="field"><label for="merchantLocationPin">Copied map pin</label><div class="choice-line"><input id="merchantLocationPin" type="text" autocomplete="off" placeholder="Paste copied pin" maxlength="2048"><button type="button" class="button small" id="merchantLocationApply">Use pin</button></div></div><small>Maps is an external service; avoid entering sensitive customer addresses. No transaction data is sent automatically.</small></details>
+                  <input id="merch_lat" name="merch_lat" type="hidden"><input id="merch_long" name="merch_long" type="hidden">
                 </div>
+                <div class="field full"><p id="locationDistance" role="status">Select both locations to preview the straight-line distance.</p><small>City selections are approximate. Use a copied map pin for a more precise location.</small></div>
+              </div></fieldset>
+              <div class="message error" id="singleError" role="alert" hidden></div>
+              <div class="form-actions"><button class="button primary" id="analyzeButton" type="submit" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span id="analyzeLabel">Analyze &amp; explain</span></button><button class="button" id="predictButton" type="button" disabled>Predict only</button><button class="button" type="reset">Clear</button></div>
+              <p class="hint">No transaction history is stored by this application.</p>
+            </form></div>
+          </section>
+          <section class="card" aria-labelledby="resultTitle"><div class="card-header"><div><h2 id="resultTitle">Analysis result</h2><p>Screening decision and key contributing factors</p></div><span class="tag" id="resultStatus" role="status">Awaiting input</span></div><div class="card-body">
+            <div class="empty" id="emptyResult"><div class="empty-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4m0 16h16M8 15l4-5 4 2 4-6"/><circle cx="8" cy="15" r="1"/><circle cx="12" cy="10" r="1"/></svg></div><h3>No analysis yet</h3><p>Enter a transaction or load the example, then analyze it to see the decision and its explanation.</p><div class="empty-steps"></div></div>
+            <div id="resultContent" hidden aria-live="polite">
+              <div class="decision" id="decisionBox"><div class="decision-mark" id="decisionMark" aria-hidden="true"></div><div><h3 id="decisionTitle"></h3><p id="decisionText"></p></div></div>
+              <div class="score-area"><div class="score-row"><div><div class="label">Estimated fraud probability</div><div class="score" id="score"></div></div><div class="priority-display"><span class="label">Review priority</span><strong id="priorityLabel" class="priority-label">—</strong></div></div><div class="probability-track" id="meter" role="img"><div id="probabilityFill"></div></div><div class="meter-labels"><span>0%</span><span>100%</span></div></div>
+              <div id="inputWarnings" class="input-warnings" hidden><strong>Input coverage note</strong><ul id="warningList"></ul><p>These inputs may be less familiar to the model. Interpret the result with care.</p></div>
+              <div id="shapSection" hidden><div class="subhead"><h3>Why this result?</h3><label><span class="label">Show </span><select id="contributionMode" aria-label="Contribution filter"><option value="top">Top five</option><option value="all">All features</option><option value="positive">Increasing</option><option value="negative">Decreasing</option></select></label></div><div class="legend"><span><i class="swatch negative"></i>Lowers fraud score</span><span><i class="swatch positive"></i>Raises fraud score</span></div><div id="shapList" class="shap-list"></div><p class="explain-note">Bar length shows relative influence on the model score. These factors explain the prediction, not the cause of fraud.</p></div>
+              <div class="message info" id="predictionOnly" hidden>Prediction only. Select “Analyze &amp; explain” to calculate SHAP contributions.</div>
+              <p class="result-footer">A flag is not proof of fraud; a non-flag is not a guarantee of safety.</p>
             </div>
+          </div></section>
         </div>
-    </div>
-    
-    <!-- Bootstrap JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    
-    <!-- Custom JS -->
-    <script>
-        document.getElementById('fraudForm').addEventListener('submit', async function(e) {
-            e.preventDefault();
-            
-            // Get form data
-            const formData = {
-                trans_date_trans_time: document.getElementById('trans_date_trans_time').value.replace('T', ' '),
-                merchant: document.getElementById('merchant').value,
-                category: document.getElementById('category').value,
-                amt: parseFloat(document.getElementById('amt').value),
-                gender: document.getElementById('gender').value,
-                city_pop: parseInt(document.getElementById('city_pop').value),
-                job: document.getElementById('job').value,
-                dob: document.getElementById('dob').value,
-                lat: parseFloat(document.getElementById('lat').value),
-                long: parseFloat(document.getElementById('long').value),
-                merch_lat: parseFloat(document.getElementById('merch_lat').value),
-                merch_long: parseFloat(document.getElementById('merch_long').value)
-            };
-            
-            // Show loading
-            document.getElementById('resultBox').style.display = 'none';
-            document.getElementById('spinner').style.display = 'block';
-            document.querySelector('.btn-predict').disabled = true;
-            
-            try {
-                // Call API
-                const response = await fetch('http://127.0.0.1:5000/predict', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify(formData)
-                });
-                
-                const result = await response.json();
-                
-                // Hide loading
-                document.getElementById('spinner').style.display = 'none';
-                document.querySelector('.btn-predict').disabled = false;
-                
-                if (result.success) {
-                    // Show result
-                    const prediction = result.prediction;
-                    const resultBox = document.getElementById('resultBox');
-                    
-                    if (prediction.is_fraud) {
-                        resultBox.className = 'result-box result-fraud';
-                        document.getElementById('resultTitle').innerHTML = '<i class="fas fa-exclamation-triangle"></i> FRAUD DETECTED!';
-                        document.getElementById('resultMessage').textContent = 'This transaction shows high risk indicators. Please review carefully.';
-                    } else {
-                        resultBox.className = 'result-box result-safe';
-                        document.getElementById('resultTitle').innerHTML = '<i class="fas fa-check-circle"></i> Transaction Safe';
-                        document.getElementById('resultMessage').textContent = 'This transaction appears legitimate and secure.';
-                    }
-                    
-                    document.getElementById('probability').textContent = (prediction.fraud_probability * 100).toFixed(2) + '%';
-                    document.getElementById('riskLevel').textContent = prediction.risk_level;
-                    document.getElementById('amount').textContent = '$' + prediction.amount.toFixed(2);
-                    
-                    resultBox.style.display = 'block';
-                } else {
-                    alert('Error: ' + result.error);
-                }
-            } catch (error) {
-                document.getElementById('spinner').style.display = 'none';
-                document.querySelector('.btn-predict').disabled = false;
-                alert('Error connecting to API: ' + error.message);
+      </section>
+      <section id="batch" aria-label="Batch transaction screening" hidden><div class="batch-grid">
+        <section class="card"><div class="card-header"><div><h2>Upload transaction file</h2><p>Screen multiple transactions in one request.</p></div></div><div class="card-body"><div class="upload"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg><strong>Choose a CSV file</strong><p id="batchLimitText">Up to 500 transactions by default.</p><input id="csvFile" type="file" accept=".csv,text/csv" aria-label="CSV transaction file"></div><p class="helper" id="fileSummary" aria-live="polite">No file selected.</p><div class="batch-actions buttons"><button type="button" class="button" id="downloadTemplate">Download sample CSV</button><button type="button" class="button primary" id="batchButton" disabled>Run screening</button><button type="button" class="button" id="clearBatch">Clear</button></div><p class="hint">CSV still requires the 12 original fields, including coordinate columns (header order may vary). Quoted values and commas are supported. Do not include labels or extra columns. The sample rows are synthetic and unlabelled.</p><div class="message error" id="batchError" role="alert" hidden></div><details class="details"><summary>Required CSV columns</summary><div class="field-tags" id="csvColumns"></div></details></div></section>
+        <section class="card"><div class="card-header"><div><h2>Screening results</h2><p>Predicted flags, not verified fraud labels.</p></div><button type="button" class="button small" id="exportBatch" disabled>Export CSV</button></div><div class="card-body"><div class="empty" id="batchEmpty"><div class="empty-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM5 9h14M5 14h14m-7-5v11"/></svg></div><h3>No batch results</h3><p>Choose a valid CSV file and run screening to view the outcome for each row.</p></div><div id="batchResults" hidden aria-live="polite"><div class="metric-grid"><div class="metric"><div class="label">Screened</div><strong id="batchTotal"></strong></div><div class="metric"><div class="label">Flagged</div><strong id="batchFlags"></strong></div><div class="metric"><div class="label">Alert rate</div><strong id="batchRate"></strong></div></div><div class="table-wrap"><table><thead><tr><th>Row</th><th>Decision</th><th>Probability</th><th>Review priority</th><th>Input notes</th></tr></thead><tbody id="batchBody"></tbody></table></div><div id="batchPrioritySummary" class="priority-summary"></div><p class="hint">Row numbers refer to the original CSV data rows, excluding the header. Batch predictions do not include SHAP explanations.</p><p class="result-footer" id="batchRequest"></p></div></div></section>
+      </div></section>
+      <section id="model" aria-label="Technical insights" hidden>      <div class="notice" role="note"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 18H2zM12 9v5m0 3h.01"/></svg><div><strong>Decision support only.</strong> <span id="researchNote">This research model is not approved for production payment decisions. A flag is not proof of fraud; a non-flag is not a guarantee of safety.</span></div></div>
+        <div class="metric-grid" aria-label="Active policy and historical performance">
+          <div class="metric"><div class="label">Active classifier</div><strong id="metricModel">—</strong><small id="metricFeatures">Awaiting model information</small></div>
+          <div class="metric"><div class="label">Decision threshold</div><strong id="metricThreshold">—</strong><small>Calibrated probability</small></div>
+          <div class="metric"><div class="label">Historical test recall</div><strong id="metricRecall">—</strong><small id="metricRecallNote">Not a live accuracy measure</small></div>
+        </div>
+<div class="model-grid"><div class="stack"><section class="card"><div class="card-header"><div><h2>Active model</h2><p>Read-only metadata from the loaded artifact.</p></div><button type="button" class="button small" id="refreshModel">Refresh</button></div><div class="card-body"><dl class="definition" id="modelDefinition"><dt>Status</dt><dd>Awaiting connection</dd></dl><h3 style="font-size:13px;margin:18px 0 8px">Selected model features</h3><div class="field-tags" id="modelFeatures"></div><details class="details"><summary>Fitted model parameters</summary><dl class="definition" id="modelParameters"><dt>Status</dt><dd>Awaiting model information</dd></dl></details><details class="details"><summary>Artifact fingerprint (SHA-256)</summary><p id="artifactHash" class="code">—</p></details></div></section><section class="card"><div class="card-header"><div><h2>Operating policy</h2><p>Frozen during validation; not adjusted on test data.</p></div></div><div class="card-body"><dl class="definition" id="policyDefinition"><dt>Decision rule</dt><dd>Flag if calibrated probability ≥ threshold</dd></dl><p class="explain-note">Probability calibration maps the raw classifier score to a probability estimate. The threshold prioritizes recall, so false-positive alerts are expected.</p></div></section></div>
+        <section class="card"><div class="card-header"><div><h2>Historical test performance</h2><p>Fixed model and threshold, later chronological test split.</p></div></div><div class="card-body"><div class="message info" id="historyUnavailable">Matching test metrics are not available yet.</div><div id="historyContent" hidden><div class="metric-grid model-metrics" id="historyMetrics"></div><h3 style="font-size:14px">Confusion matrix</h3><div class="table-wrap"><table><thead><tr><th>Actual / Predicted</th><th>Not flagged</th><th>Flagged</th></tr></thead><tbody><tr><th>Legitimate</th><td id="tn"></td><td id="fp"></td></tr><tr><th>Fraudulent</th><td id="fn"></td><td id="tp"></td></tr></tbody></table></div><p id="historicalContext" class="explain-note"></p></div><p class="explain-note">Historical evaluation does not establish live accuracy or production readiness. The original project previously used this test dataset for model selection; it is not a genuinely unseen external holdout. Financial cost assumptions are hypothetical. Demographic fairness has not been established.</p></div></section>
+      </div>
+      <div class="technical-grid">
+        <section class="card"><div class="card-header"><div><h2>Review priority distribution</h2><p>Learned on earlier validation data and checked on later validation records.</p></div></div><div class="card-body"><p id="riskUnavailable" class="helper">Matching priority report unavailable.</p><div id="riskContent" hidden><p id="riskPeriod" class="helper"></p><div class="table-wrap"><table><thead><tr><th>Priority</th><th>Probability band</th><th>Transactions</th><th>Frauds</th><th>Observed rate</th><th>95% interval</th></tr></thead><tbody id="riskBody"></tbody></table></div><div id="riskBars" class="risk-bars"></div><p class="explain-note" id="riskLimitation"></p></div></div></section>
+        <section class="card"><div class="card-header"><div><h2>Latest transaction · technical details</h2><p>Current browser session only. No transaction history is retained.</p></div></div><div class="card-body"><p id="technicalEmpty" class="helper">Analyze a transaction first to inspect its model outputs.</p><div id="technicalResult" hidden><dl class="definition" id="technicalPrediction"></dl><div id="technicalMath" hidden><details class="details"><summary>Mathematical verification</summary><dl class="definition"><dt>Base raw output</dt><dd id="baseOutput"></dd><dt>Raw model output</dt><dd id="rawOutput"></dd><dt>Reconstructed output</dt><dd id="reconstructed"></dd><dt>Additivity error</dt><dd id="additivity"></dd><dt>Explanation time</dt><dd id="shapTime"></dd></dl></details><h3 class="technical-subtitle">Signed SHAP contributions</h3><div class="table-wrap"><table><thead><tr><th>Feature</th><th>Value</th><th>SHAP (raw log-odds)</th></tr></thead><tbody id="technicalShap"></tbody></table></div><p class="explain-note">Additivity is verified in raw model log-odds, not calibrated probability space.</p></div></div></div></section>
+        <section class="card"><div class="card-header"><div><h2>Reference coverage</h2><p>Original chronological training partition.</p></div></div><div class="card-body"><dl id="referenceDefinition" class="definition"><dt>Status</dt><dd>Awaiting reference catalog</dd></dl><p class="explain-note">Range and category checks are descriptive input warnings, not a validated out-of-distribution detector.</p></div></section>
+        <section class="card"><div class="card-header"><div><h2>Global feature importance</h2><p>Mean absolute SHAP on a saved training sample.</p></div></div><div class="card-body"><p id="globalStatus" class="helper">No matching saved global SHAP report.</p><div id="globalBars" class="risk-bars"></div></div></section>
+        <section class="card"><div class="card-header"><div><h2>Historical evaluation curves</h2><p>Saved test diagnostics; not used to change the model.</p></div></div><div class="card-body"><p id="chartStatus" class="helper">Matching charts unavailable.</p><div id="chartLinks" class="buttons" style="flex-wrap:wrap"></div></div></section>
+        <section class="card"><div class="card-header"><div><h2>Inference pipeline</h2><p>Frozen model; no fitting during requests.</p></div></div><div class="card-body"><div class="pipeline"><span>Validate input</span><span>Engineer features</span><span>CatBoost</span><span>Calibrate probability</span><span>Binary decision &amp; priority</span><span>Native SHAP</span></div><p class="explain-note">The priority policy does not alter the model, threshold, or probability. SHAP describes associations in the raw classifier score.</p></div></section>
+      </div></section>
+      <footer class="footer"><span>FraudLens · Research prototype</span><span>Predictions support review, not payment authorization.</span></footer>
+    </main>
+  </div>
+</div>
+<script>
+'use strict';
+// All model scores and explanations are returned by the same-origin Flask API.
+// No training, threshold adjustments, localStorage, external libraries or analytics.
+const $ = id => document.getElementById(id);
+const FIELDS = ['trans_date_trans_time', 'merchant', 'category', 'amt', 'gender', 'city_pop', 'job', 'dob', 'lat', 'long', 'merch_lat', 'merch_long'];
+const NUMERIC = new Set(['amt', 'city_pop', 'lat', 'long', 'merch_lat', 'merch_long']);
+const EXAMPLE = { trans_date_trans_time: '2020-12-31T14:30:00', merchant: 'fraud_Kirlin and Sons', category: 'gas_transport', amt: 139.25, gender: 'M', city_pop: 25000, job: 'Engineer', dob: '1985-06-15', lat: 40.71, long: -74.00, merch_lat: 40.75, merch_long: -73.98 };
+const state = { reference: null, locationSources: {}, referenceId: 0, busy: false, online: false, model: null, explanation: null, batchRows: null, batchResults: null, maxBatch: 500, maxBytes: 512 * 1024, refreshId: 0, fileId: 0 };
+const number = new Intl.NumberFormat('en-IN');
+const pages = { screen: ['Transaction analysis', "Screen a transaction and understand the factors behind the model's decision."], batch: ['Batch screening', 'Upload a CSV to screen multiple transactions using the same frozen decision policy.'], model: ['Technical insights', 'Explore the frozen model, historical evaluation and review priority methodology.'] };
+function text(id, value) { $(id).textContent = String(value); }
+function show(id, on = true) { $(id).hidden = !on; }
+function message(id, value) { text(id, value || ''); show(id, Boolean(value)); }
+function pct(n) { if (!Number.isFinite(n))
+    return '—'; const p = n * 100; if (p === 0)
+    return '0%'; if (p < 0.0001)
+    return p.toExponential(3) + '%'; return p.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: p < 1 ? 6 : 3 }) + '%'; }
+function fixed(n, d = 4) { return Number.isFinite(n) ? n.toFixed(d) : '—'; }
+function count(n) { return Number.isFinite(n) ? number.format(n) : '—'; }
+function node(tag, value, cls) { const n = document.createElement(tag); if (value !== undefined)
+    n.textContent = String(value); if (cls)
+    n.className = cls; return n; }
+function setView(name, focus = false) { if (!pages[name])
+    return; for (const key of Object.keys(pages))
+    show(key, key === name); document.querySelectorAll('[data-view]').forEach(b => { if (b.dataset.view === name)
+    b.setAttribute('aria-current', 'page');
+else
+    b.removeAttribute('aria-current'); }); text('breadcrumb', pages[name][0]); text('pageTitle', pages[name][0]); text('pageDescription', pages[name][1]); if (focus)
+    $('main').focus(); }
+const paths = {screen:'/',batch:'/batch',model:'/technical-insights'};
+function currentView(){return Object.keys(paths).find(k=>paths[k]===location.pathname)||'screen';}
+document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {const name=b.dataset.view;if(location.pathname!==paths[name]) history.pushState({},'',paths[name]);setView(name,true);}));
+window.addEventListener('popstate',()=>setView(currentView(),true));
+setView(currentView());
+async function api(path, body) {
+    const options = { method: body === undefined ? 'GET' : 'POST', headers: { Accept: 'application/json' }, cache: 'no-store' };
+    if (body !== undefined) {
+        options.headers['Content-Type'] = 'application/json';
+        options.body = JSON.stringify(body);
+        if (new TextEncoder().encode(options.body).length > state.maxBytes)
+            throw new Error('JSON request exceeds the server size limit. Reduce the CSV batch size.');
+    }
+    const controller = new AbortController();
+    options.signal = controller.signal;
+    const timer = setTimeout(() => controller.abort(), 60000);
+    try {
+        let response;
+        try {
+            response = await fetch(path, options);
+        }
+        catch (e) {
+            throw new Error(e.name === 'AbortError' ? 'Request timed out. The server may still be processing; retry later.' : 'Cannot reach the local API. Start app.py and retry.');
+        }
+        let data;
+        try {
+            data = await response.json();
+        }
+        catch (e) {
+            throw new Error('The API returned an unexpected response.');
+        }
+        if (!response.ok || data.success !== true) {
+            const detail = data.error?.message || `Request failed (${response.status}).`;
+            throw new Error(detail + (data.request_id ? ` (Request ${data.request_id})` : ''));
+        }
+        return data;
+    }
+    finally {
+        clearTimeout(timer);
+    }
+}
+function updateControls() { const ready = state.online && !state.busy; $('analyzeButton').disabled = !ready; $('predictButton').disabled = !ready; $('batchButton').disabled = !ready || !state.batchRows || state.batchRows.length > state.maxBatch; $('exportBatch').disabled = state.busy || !state.batchResults; $('csvFile').disabled = state.busy; $('clearBatch').disabled = state.busy; Array.from($('transactionForm').elements).forEach(e => { if (e.id !== 'analyzeButton' && e.id !== 'predictButton')
+    e.disabled = state.busy; }); $('loadExample').disabled = state.busy; }
+function busy(on, kind = 'single') { state.busy = on; text('analyzeLabel', on && kind === 'explain' ? 'Analyzing…' : 'Analyze & explain'); text('predictButton', on && kind === 'predict' ? 'Predicting…' : 'Predict only'); text('batchButton', on && kind === 'batch' ? 'Screening…' : 'Run screening'); updateControls(); }
+function definition(id, rows) { const root = $(id); root.replaceChildren(); rows.forEach(([k, v]) => root.append(node('dt', k), node('dd', v ?? '—'))); }
+function tags(id, values) { $(id).replaceChildren(...values.map(v => node('code', v))); }
+function renderModel(info, history) {
+    state.model = info;
+    text('metricModel', info.model === 'catboost' ? 'CatBoost' : info.model);
+    text('metricFeatures', `${info.features.length} selected features · ${info.calibration_method}`);
+    text('metricThreshold', Number.isFinite(info.threshold) ? (info.threshold * 100).toFixed(4) + '%' : '—');
+    text('artifactHash', info.artifact_sha256);
+    tags('modelFeatures', info.features);
+    definition('modelDefinition', [['Classifier', info.model], ['Candidate', info.candidate], ['Feature set', info.feature_set], ['Calibration', info.calibration_method], ['Selection status', info.selection_status], ['Test status', info.test_status]]);
+    const rows = [['Decision rule', 'Probability ≥ threshold'], ['Threshold', pct(info.threshold)], ['Score representation', info.calibration_method === 'raw' ? 'Raw score' : 'Calibrated probability']];
+    if (history?.constraints) {
+        const c = history.constraints;
+        rows.push(['Minimum recall', pct(c.min_recall)], ['Maximum alert rate', pct(c.max_alert_rate)]);
+    }
+    definition('policyDefinition', rows);
+    const valid = history && history.metrics;
+    show('historyContent', Boolean(valid));
+    show('historyUnavailable', !valid);
+    text('metricRecall', valid ? (history.metrics.Recall * 100).toFixed(2) + '%' : '—');
+    text('metricRecallNote', valid ? `Target: ${pct(history.constraints?.min_recall)} · Historical test` : 'Matching test metrics unavailable');
+    if (info.test_status === 'test_constraints_not_met')
+        text('researchNote', `The model ${valid ? `achieved ${(history.metrics.Recall * 100).toFixed(2)}% test recall against a ${pct(history.constraints?.min_recall)} target and ` : ' '}did not meet its test constraints. A flag is not proof of fraud; a non-flag is not a guarantee of safety.`);
+    else
+        text('researchNote', 'This research model is not approved for production payment decisions. A flag is not proof of fraud; a non-flag is not a guarantee of safety.');
+    if (valid) {
+        const m = history.metrics;
+        const metrics = [['Average precision', pct(m.AP)], ['Recall', pct(m.Recall)], ['Precision', pct(m.Precision)], ['ROC-AUC', pct(m.ROC_AUC)], ['Monetary recall', pct(m.Monetary_Recall)], ['Alert rate', pct(m.Alert_Rate)], ['F1-score', fixed(m.F1)], ['F2-score', fixed(m.F2)], ['Log loss', fixed(m.Log_Loss, 6)], ['Brier score', fixed(m.Brier_Score, 6)], ['Estimated cost', Number.isFinite(m.Estimated_Cost) ? m.Estimated_Cost.toLocaleString('en-IN', { maximumFractionDigits: 2, minimumFractionDigits: 2 }) : '—']];
+        $('historyMetrics').replaceChildren(...metrics.map(([label, value]) => { const d = node('div', undefined, 'metric'); d.append(node('div', label, 'label'), node('strong', value)); return d; }));
+        for (const k of ['TN', 'FP', 'FN', 'TP'])
+            text(k.toLowerCase(), count(m[k]));
+        text('historicalContext', `${count(m.TN + m.FP + m.FN + m.TP)} evaluated transactions · ${count(m.FN + m.TP)} labelled frauds. Estimated cost uses assumed false-positive and missed-fraud costs, in dataset monetary units.`);
+    }
+}
+async function refresh() { const id = ++state.refreshId; const b = $('connection'); b.className = 'status'; state.online = false; updateControls(); text('connectionText', 'Connecting…'); try {
+    const [health, details] = await Promise.all([api('/api/health'), api('/api/model-info')]);
+    if (id !== state.refreshId)
+        return;
+    if (health.status !== 'healthy' || !health.model_loaded || !health.explainer_loaded)
+        throw new Error('Model or explainer is not ready.');
+    const info = details.model_info;
+    if (!info || !Array.isArray(info.features) || !Number.isFinite(info.threshold))
+        throw new Error('Invalid model information.');
+    if (Number.isSafeInteger(details.limits?.max_batch_size) && details.limits.max_batch_size > 0)
+        state.maxBatch = details.limits.max_batch_size;
+    if (Number.isSafeInteger(details.limits?.max_content_length) && details.limits.max_content_length > 0)
+        state.maxBytes = details.limits.max_content_length;
+    state.online = true;
+    b.className = 'status online';
+    text('connectionText', 'API connected');
+    message('connectionError', '');
+    text('batchLimitText', `Up to ${count(state.maxBatch)} transactions · ${count(Math.floor(state.maxBytes / 1024))} KiB JSON limit`);
+    renderModel(info, details.test_evaluation);definition('modelParameters',Object.entries(details.model_parameters||{}).length?Object.entries(details.model_parameters).map(([k,v])=>[k,Array.isArray(v)?v.join(', '):v]):[['Status','Parameters unavailable']]);renderRisk(details.priority_policy,details.risk_evaluation);renderExtras(details.global_importance,details.historical_charts);
+    refreshReference();
+    if (state.batchRows && state.batchRows.length > state.maxBatch)
+        message('batchError', 'The file exceeds the current server batch limit.');
+}
+catch (e) {
+    if (id !== state.refreshId)
+        return;
+    state.online = false;
+    b.className = 'status offline';
+    text('connectionText', 'API unavailable');
+    message('connectionError', e.message + ' Use the status button to reconnect.');
+}
+finally {
+    if (id === state.refreshId)
+        updateControls();
+} }
+$('connection').addEventListener('click', refresh);
+$('refreshModel').addEventListener('click', refresh);
+// Input validation mirrors the public API schema; the backend remains authoritative.
+function normalizedRow(values, label = 'Transaction') {
+    const fail = msg => { throw new Error(`${label}: ${msg}`); };
+    const row = {};
+    for (const name of FIELDS) {
+        const raw = values[name];
+        if (raw === undefined || raw === null || String(raw).trim() === '')
+            fail(`${name} is required.`);
+        const s = String(raw).trim();
+        if (NUMERIC.has(name)) {
+            if (!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(s))
+                fail(`${name} must be a number.`);
+            const n = Number(s);
+            if (!Number.isFinite(n))
+                fail(`${name} must be finite.`);
+            row[name] = n;
+        }
+        else {
+            if (s.length > 256)
+                fail(`${name} exceeds 256 characters.`);
+            row[name] = s;
+        }
+    }
+    if (row.amt < 0)
+        fail('Amount cannot be negative.');
+    if (!Number.isSafeInteger(row.city_pop) || row.city_pop < 0)
+        fail('City population must be a non-negative safe integer.');
+    for (const k of ['lat', 'merch_lat'])
+        if (Math.abs(row[k]) > 90)
+            fail(`${k} must be between −90 and 90.`);
+    for (const k of ['long', 'merch_long'])
+        if (Math.abs(row[k]) > 180)
+            fail(`${k} must be between −180 and 180.`);
+    const dateOk = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s); if (!m)
+        return false; const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]); const leap = y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0); const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]; return y >= 1678 && y <= 2261 && mo >= 1 && mo <= 12 && d >= 1 && d <= days[mo - 1]; };
+    const timestamp = row.trans_date_trans_time.replace(' ', 'T');
+    const parts = /^(\d{4}-\d{2}-\d{2})T([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d)(?:\.\d{1,6})?)?$/.exec(timestamp);
+    if (!parts || !dateOk(parts[1]))
+        fail('Use a valid timezone-naive ISO transaction timestamp (years 1678–2261).');
+    if (!dateOk(row.dob))
+        fail('Use a valid ISO date of birth (years 1678–2261).');
+    if (row.dob > parts[1])
+        fail('Date of birth cannot be after the transaction.');
+    row.trans_date_trans_time = timestamp;
+    return row;
+}
+function clearSingle() { state.explanation = null; show('technicalResult',false);show('technicalEmpty');show('resultContent', false); show('emptyResult'); text('resultStatus', 'Awaiting input'); message('singleError', ''); }
+const CATEGORY_FIELDS = ['merchant','category','gender','job'];
+const LOCATION_FIELDS = {customer:['lat','long'], merchantLocation:['merch_lat','merch_long']};
+function toggleChoices(key, visible) {
+    show(key+'Choices', visible);
+    $(key+'Browse').setAttribute('aria-expanded', String(visible));
+}
+function choiceOption(value, label) { const option = node('option', label); option.value = value; return option; }
+const categoryLabels = {gas_transport:'Gas & transport',grocery_pos:'Grocery (in store)',grocery_net:'Grocery (online)',shopping_pos:'Shopping (in store)',shopping_net:'Shopping (online)',misc_pos:'Miscellaneous (in store)',misc_net:'Miscellaneous (online)',food_dining:'Food & dining',health_fitness:'Health & fitness',home:'Home',kids_pets:'Kids & pets',personal_care:'Personal care',entertainment:'Entertainment',travel:'Travel'};
+function friendly(key, value) {
+    if(key==='merchant') return String(value).replace(/^fraud_/,'');
+    if(key==='gender') return value==='M'?'Male':value==='F'?'Female':value;
+    if(key==='category') return Object.hasOwn(categoryLabels,value)?categoryLabels[value]:value;
+    return value;
+}
+function selectCategory(key, raw) {const el=$(key);el.value=friendly(key,raw);el.dataset.raw=raw;}
+function resolveCategory(key) {
+    const el=$(key), value=el.value.trim();
+    if(el.dataset.raw && friendly(key,el.dataset.raw)===value) return el.dataset.raw;
+    const choices=state.reference?.categories?.[key]||[];
+    if(choices.includes(value))return value;
+    const matches=choices.filter(v=>friendly(key,v)===value);
+    if(matches.length>1)throw new Error('Select the exact '+key+' from the available choices.');
+    if(matches.length===1)return matches[0];
+    // Known display labels also resolve correctly when the catalog is unavailable.
+    if(key==='gender'&&['Male','Female'].includes(value))return value==='Male'?'M':'F';
+    if(key==='category'){const raw=Object.keys(categoryLabels).find(k=>categoryLabels[k]===value);if(raw)return raw;}
+    return value;
+}
+function categoryChoices(key, query='', open=false) {
+    const values = state.reference?.categories?.[key] || [];
+    const q = query.trim().toLowerCase();
+    const matches = values.filter(v => v.toLowerCase().includes(q) || String(friendly(key,v)).toLowerCase().includes(q));
+    const select = $(key+'Choices');
+    const labels=new Map();values.forEach(v=>{const label=friendly(key,v);labels.set(label,(labels.get(label)||0)+1);});select.replaceChildren(...matches.map(v=>{const label=friendly(key,v);return choiceOption(v,labels.get(label)>1?`${label} (${v})`:label);}));
+    select.selectedIndex = -1;
+    toggleChoices(key, open && matches.length > 0);
+}
+for (const key of CATEGORY_FIELDS) {
+    $(key+'Browse').addEventListener('click', ()=>categoryChoices(key, '', $(key+'Choices').hidden));
+    $(key).addEventListener('input', ()=>{delete $(key).dataset.raw;categoryChoices(key, $(key).value, true);});
+    $(key+'Choices').addEventListener('change', ()=>{
+        selectCategory(key,$(key+'Choices').value); categoryChoices(key);
+        clearSingle(); show('exampleNotice',false); $(key).focus();
+    });
+}
+function locationChoices(key, query='', open=false) {
+    const places = state.reference?.locations || [];
+    const tokens = query.toLowerCase().trim().split(/[\s,]+/).filter(Boolean);
+    const matching = [];
+    places.forEach((p,i)=>{if(tokens.every(t=>p.label.toLowerCase().includes(t))) matching.push([p,i]);});
+    const list = $(key+'Choices');
+    list.replaceChildren(...matching.slice(0,100).map(([p,i])=>choiceOption(String(i), `${p.label} · ${p.source==='census_place'?'Census point':'Dataset average'}`)));
+    list.selectedIndex = -1;
+    text(key+'Count', places.length ? (matching.length>100?'Refine the search to see more places.':matching.length===0?'No matching place. Try another search or use a map pin.':'') : 'No offline city catalog. Use a copied map pin below.');show(key+'Count',open && (!places.length || matching.length===0 || matching.length>100));
+    toggleChoices(key,open && matching.length>0);
+}
+function updateDistance() {
+    const vals = ['lat','long','merch_lat','merch_long'].map(k=>$(k).value);
+    if(vals.some(v=>v==='')) {text('locationDistance','Select both locations to preview the straight-line distance.');return;}
+    const [a,b,c,d] = vals.map(Number), rad = Math.PI/180;
+    const h = Math.sin((c-a)*rad/2)**2+Math.cos(a*rad)*Math.cos(c*rad)*Math.sin((d-b)*rad/2)**2;
+    const distance = 2*6371*Math.asin(Math.sqrt(Math.max(0,Math.min(1,h))));
+    const approximate = Object.values(state.locationSources).includes('approximate');
+    text('locationDistance',`${approximate?'Approximate':'Preview'} straight-line distance: ${distance.toLocaleString('en-US',{maximumFractionDigits:2})} km. `);
+}
+function clearLocation(key, clearPopulation=true) {
+    LOCATION_FIELDS[key].forEach(k=>$(k).value=''); delete state.locationSources[key];
+    text(key+'Status','No location selected.');
+    if(key==='customer' && clearPopulation) $('city_pop').value='';
+    updateDistance();
+}
+function setLocation(key,lat,lon,label,source,population=null) {
+    const [a,b]=LOCATION_FIELDS[key]; $(a).value=String(lat); $(b).value=String(lon);
+    state.locationSources[key]=source;
+    text(key+'Status',label);
+    if(key==='customer') $('city_pop').value=Number.isSafeInteger(population)&&population>=0?String(population):'';
+    updateDistance(); clearSingle(); show('exampleNotice',false);
+}
+function parseMapPin(raw) {
+    let value=raw.trim();
+    if(/^https?:\/\//i.test(value)) {
+        const u=new URL(value);
+        const hosts=['google.com','www.google.com','maps.google.com'];
+        if(!hosts.includes(u.hostname.toLowerCase())) throw new Error('Paste a coordinate pair or a full Google Maps URL. Short links are not resolved.');
+        // @lat,long is a camera center, not necessarily the selected point.
+        const q=u.searchParams.get('query') || u.searchParams.get('q');
+        if(!q) throw new Error('This link does not contain an explicit coordinate query. Copy the pin coordinates instead.');
+        value=q.trim();
+    }
+    const match=/^([+-]?(?:\d+(?:\.\d*)?|\.\d+))\s*,\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+))$/.exec(value);
+    if(!match) throw new Error('Copy the latitude, longitude pair directly from the map (no address or shortened link).');
+    const lat=Number(match[1]),lon=Number(match[2]);
+    if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180) throw new Error('Copied pin is outside valid coordinate ranges.');
+    return [lat,lon];
+}
+for(const key of Object.keys(LOCATION_FIELDS)) {
+    $(key+'Browse').addEventListener('click',()=>locationChoices(key,'',$(key+'Choices').hidden));
+    $(key+'Search').addEventListener('input',()=>{clearLocation(key);$(key+'Pin').value='';locationChoices(key,$(key+'Search').value,true);});
+    $(key+'Choices').addEventListener('change',()=>{
+        if($(key+'Choices').value==='')return;
+        const place=state.reference?.locations[Number($(key+'Choices').value)];if(!place)return;
+        $(key+'Search').value=place.label;$(key+'Pin').value='';toggleChoices(key,false);
+        setLocation(key,place.lat,place.lon,`${place.label} · approximate ${place.source==='census_place'?'Census point':'dataset average'}`,'approximate',place.population);
+    });
+    $(key+'Pin').addEventListener('input',()=>{clearLocation(key);$(key+'Search').value='';toggleChoices(key,false);});
+    $(key+'Apply').addEventListener('click',()=>{
+        try{const [lat,lon]=parseMapPin($(key+'Pin').value);$(key+'Search').value='';toggleChoices(key,false);setLocation(key,lat,lon,'Copied map pin selected · verify location accuracy','pin');}
+        catch(e){clearLocation(key);clearSingle();message('singleError',e.message);}
+    });
+    // Enter in lookup/pin fields should not submit a partially filled transaction.
+    $(key+'Search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();locationChoices(key,$(key+'Search').value,true);}});
+    $(key+'Pin').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$(key+'Apply').click();}});
+}
+async function refreshReference() {
+    const id=++state.referenceId;
+    try {
+        const response=await api('/api/reference-data');
+        if(id!==state.referenceId)return;
+        const r=response.reference;
+        if(!r||!Array.isArray(r.locations)||CATEGORY_FIELDS.some(k=>!Array.isArray(r.categories?.[k])))throw new Error('Invalid reference catalog.');
+        state.reference=r;
+        show('referenceStatus',false);definition('referenceDefinition',[['Training transactions',count(r.training_rows)],['Offline places',count(r.locations.length)],...CATEGORY_FIELDS.map(k=>[k,count(r.categories[k].length)]),...Object.entries(r.training_ranges||{}).map(([k,v])=>[k+' observed range',v.map(count).join(' – ')])]);
+    }catch(e){if(id!==state.referenceId)return;state.reference=null;text('referenceStatus','Reference choices unavailable. Enter exact category values or use map pins.');show('referenceStatus');definition('referenceDefinition',[['Status','Reference catalog unavailable; run reference_data.py']]);}
+    for(const key of CATEGORY_FIELDS)categoryChoices(key);
+    for(const key of Object.keys(LOCATION_FIELDS))locationChoices(key);
+}
+function loadExample() {
+    for (const key of FIELDS) $(key).value = EXAMPLE[key];
+    for (const key of CATEGORY_FIELDS){selectCategory(key,EXAMPLE[key]);categoryChoices(key);}
+    for(const key of Object.keys(LOCATION_FIELDS)) {
+        $(key+'Search').value='';$(key+'Pin').value='';locationChoices(key);
+        $(key+'Pin').closest('details').open=false;
+        state.locationSources[key]='example';text(key+'Status','Synthetic example location loaded.');
+    }
+    updateDistance();clearSingle();show('exampleNotice');
+}
+$('loadExample').addEventListener('click', loadExample);
+$('transactionForm').addEventListener('input', () => { clearSingle(); show('exampleNotice', false); });
+$('transactionForm').addEventListener('reset', () => { clearSingle(); show('exampleNotice', false);for(const key of CATEGORY_FIELDS){delete $(key).dataset.raw;categoryChoices(key);}for(const key of Object.keys(LOCATION_FIELDS)){clearLocation(key);locationChoices(key);$(key+'Pin').closest('details').open=false;} });
+function renderContributions() { const exp = state.explanation; if (!exp)
+    return; const all = exp.contributions; const mode = $('contributionMode').value; let rows = mode === 'top' ? all.slice(0, 5) : mode === 'positive' ? all.filter(r => r.direction === 'increases') : mode === 'negative' ? all.filter(r => r.direction === 'decreases') : all; const max = Math.max(...all.map(r => Math.abs(r.shap_value)), 1e-12); const root = $('shapList'); root.replaceChildren(); if (!rows.length)
+    root.append(node('p', 'No contributions in this direction.', 'muted')); for (const r of rows) {
+    const item = node('div', undefined, 'shap-row');
+    const head = node('div', undefined, 'shap-head');
+    head.append(node('span', r.label), node('span', r.shap_value>0?'Raises score':r.shap_value<0?'Lowers score':'Neutral', 'shap-value'));
+    const detail = node('div', `Value: ${typeof r.value === 'number' ? Number(r.value.toPrecision(7)) : friendly(r.feature,r.value)}`, 'shap-detail');
+    const track = node('div', undefined, 'shap-track');
+    const bar = node('div', undefined, `shap-bar ${r.shap_value >= 0 ? 'positive' : 'negative'}`);
+    const width = 50 * Math.abs(r.shap_value) / max;
+    bar.style.width = width + '%';
+    bar.style.left = (r.shap_value >= 0 ? 50 : 50 - width) + '%';
+    track.setAttribute('aria-hidden', 'true');
+    track.append(bar);
+    item.append(head, detail, track);
+    root.append(item);
+} }
+$('contributionMode').addEventListener('change', renderContributions);
+const priorityClass = value => ({'Not flagged':'none',Standard:'standard',Elevated:'elevated',High:'high',Critical:'critical'})[value] || 'unknown';
+function renderPrediction(data) {
+    const p=data.prediction;
+    if(!p || !Number.isFinite(p.fraud_probability) || p.fraud_probability<0 || p.fraud_probability>1 || typeof p.is_fraud!=='boolean') throw new Error('Invalid prediction response.');
+    state.explanation=data.explanation||null;
+    const priority=p.review_priority || (p.is_fraud?'Unavailable':'Not flagged');
+    $('decisionBox').className='decision priority-'+priorityClass(priority);
+    text('decisionMark',p.is_fraud?'!':'✓');text('decisionTitle',p.is_fraud?'Flag for review':'Not flagged');
+    text('decisionText',p.is_fraud?'This transaction warrants further review.':'This transaction was not selected for review.');
+    text('score',pct(p.fraud_probability));text('priorityLabel',priority);$('priorityLabel').className='priority-label priority-'+priorityClass(priority);
+    $('probabilityFill').style.width=(p.fraud_probability*100)+'%';$('probabilityFill').style.minWidth=p.fraud_probability>0?'1px':'0';$('probabilityFill').className='priority-'+priorityClass(priority);
+    $('meter').setAttribute('aria-label','Estimated fraud probability '+pct(p.fraud_probability));
+    const warnings=Array.isArray(p.input_warnings)?p.input_warnings:[];
+    $('warningList').replaceChildren(...warnings.map(w=>node('li',w)));show('inputWarnings',warnings.length>0);
+    show('shapSection',Boolean(state.explanation));show('predictionOnly',!state.explanation);
+    definition('technicalPrediction',[['Request ID',data.request_id],['Candidate',p.candidate],['Raw classifier score',pct(p.raw_fraud_score)],['Calibrated probability',pct(p.fraud_probability)],['Calibration',p.calibration_method],['Frozen threshold',pct(p.threshold)],['Priority',priority]]);
+    show('technicalEmpty',false);show('technicalResult');show('technicalMath',Boolean(state.explanation));
+    if(state.explanation){const exp=state.explanation;$('contributionMode').value='top';renderContributions();
+        text('baseOutput',fixed(exp.base_value,6));text('rawOutput',fixed(exp.raw_model_output,6));text('reconstructed',fixed(exp.reconstructed_output,6));text('additivity',Number(exp.additivity_error).toExponential(2));text('shapTime',fixed(exp.elapsed_seconds,3)+' s');
+        $('technicalShap').replaceChildren(...exp.contributions.map(r=>{const tr=node('tr');tr.append(node('td',r.feature),node('td',r.value),node('td',fixed(r.shap_value,6)));return tr;}));}
+    show('emptyResult',false);show('resultContent');text('resultStatus','Completed');
+}
+function renderRisk(policy, report){
+    const ready=Boolean(policy && report && Array.isArray(report.rows));
+    show('riskUnavailable',!ready);show('riskContent',ready);
+    if(!ready){text('riskUnavailable',policy?'Priority policy active; matching statistics unavailable.':'No matching priority policy. Binary decisions remain available.');return;}
+    text('riskPeriod',`${count(report.partition.rows)} transactions · ${count(report.partition.fraud)} labelled frauds · ${report.partition.start.slice(0,10)} to ${report.partition.end.slice(0,10)}`);
+    $('riskBody').replaceChildren(...report.rows.map((r,i)=>{const b=policy.Bands[i],tr=node('tr');tr.append(node('td',r.band),node('td',`${pct(b.Lower)} to ${pct(b.Upper)}${b.Upper_Inclusive?' (inclusive)':' (exclusive)'}`),node('td',count(r.transactions)),node('td',count(r.frauds)),node('td',pct(r.rate)),node('td',`${pct(r.lower_ci)} – ${pct(r.upper_ci)}`));return tr;}));
+    $('riskBars').replaceChildren(...report.rows.map(r=>{const wrap=node('div',undefined,'risk-bar-row'),track=node('div',undefined,'risk-track'),fill=node('div',undefined,'priority-'+priorityClass(r.band));fill.style.width=(r.rate*100)+'%';track.append(fill);wrap.append(node('span',r.band),track,node('strong',pct(r.rate)));return wrap;}));
+    text('riskLimitation',report.limitation+' Wilson intervals are descriptive and assume independent observations.');
+}
+function renderExtras(global,charts){
+    const rows=global?.features||[];const max=Math.max(1e-12,...rows.map(r=>r.importance));
+    text('globalStatus',rows.length?`${count(global.sample_size)} training-sample transactions · raw log-odds`:'No matching saved global SHAP report.');
+    $('globalBars').replaceChildren(...rows.map(r=>{const wrap=node('div',undefined,'risk-bar-row'),track=node('div',undefined,'risk-track'),fill=node('div',undefined,'priority-none');fill.style.width=100*r.importance/max+'%';track.append(fill);wrap.append(node('span',r.feature),track,node('strong',fixed(r.importance,3)));return wrap;}));
+    const labels={pr:'Precision–recall',roc:'ROC',reliability:'Calibration reliability'};
+    const valid=(charts||[]).filter(c=>Object.hasOwn(labels,c));
+    show('chartStatus',!valid.length);$('chartLinks').replaceChildren(...valid.map(c=>{const a=node('a',labels[c],'button');a.href='/api/historical-chart/'+c;a.target='_blank';a.rel='noopener noreferrer';return a;}));
+}
+async function analyze(explain) { if (state.busy || !state.online)
+    return; if (!$('transactionForm').reportValidity())
+    return; clearSingle(); let row; try {
+    if (['lat','long','merch_lat','merch_long'].some(k=>$(k).value==='')) throw new Error('Select both customer and merchant locations or apply copied map pins.');
+    const values=Object.fromEntries(new FormData($('transactionForm')));for(const key of CATEGORY_FIELDS)values[key]=resolveCategory(key);row=normalizedRow(values);
+}
+catch (e) {
+    message('singleError', e.message);
+    return;
+} busy(true, explain ? 'explain' : 'predict'); text('resultStatus', 'Processing…'); try {
+    const data = await api(explain ? '/api/explain?top_k=5' : '/api/predict', row);
+    renderPrediction(data);
+}
+catch (e) {
+    clearSingle();
+    text('resultStatus', 'Failed');
+    message('singleError', e.message);
+}
+finally {
+    busy(false);
+} }
+$('transactionForm').addEventListener('submit', e => { e.preventDefault(); analyze(true); });
+$('predictButton').addEventListener('click', () => analyze(false));
+// RFC-style CSV parser: quoted commas, escaped quotes, CRLF and multiline fields.
+function parseCSV(source) { const s = source.replace(/^\uFEFF/, ''); const records = []; let row = [], field = '', quoted = false, closed = false; const pushField = () => { row.push(field); field = ''; closed = false; }; const pushRow = () => { pushField(); if (row.length !== 1 || row[0].trim() !== '')
+    records.push(row); row = []; }; for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (quoted) {
+        if (ch === '"') {
+            if (s[i + 1] === '"') {
+                field += '"';
+                i++;
             }
-        });
-    </script>
+            else {
+                quoted = false;
+                closed = true;
+            }
+        }
+        else
+            field += ch;
+        continue;
+    }
+    if (ch === ',') {
+        pushField();
+    }
+    else if (ch === '\n' || ch === '\r') {
+        if (ch === '\r' && s[i + 1] === '\n')
+            i++;
+        pushRow();
+    }
+    else if (ch === '"') {
+        if (field !== '' || closed)
+            throw new Error('Invalid quote in CSV field.');
+        quoted = true;
+    }
+    else {
+        if (closed)
+            throw new Error('Unexpected text after a closing CSV quote.');
+        field += ch;
+    }
+} if (quoted)
+    throw new Error('Unclosed quoted CSV field.'); if (row.length || field !== '' || closed)
+    pushRow(); return records; }
+function csvRows(source) { const records = parseCSV(source); if (records.length < 2)
+    throw new Error('CSV must contain a header and at least one transaction.'); const head = records.shift().map(v => v.trim()); if (head.length !== FIELDS.length || new Set(head).size !== FIELDS.length || FIELDS.some(k => !head.includes(k)))
+    throw new Error('CSV must contain exactly the 12 required column names, without duplicates.'); if (records.length > state.maxBatch)
+    throw new Error(`Maximum batch size is ${state.maxBatch} transactions.`); return records.map((r, i) => { if (r.length !== head.length)
+    throw new Error(`Data row ${i + 1}: incorrect number of columns.`); return normalizedRow(Object.fromEntries(head.map((key, j) => [key, r[j]])), `Data row ${i + 1}`); }); }
+function csvEncode(rows) { return rows.map(row => row.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\r\n') + '\r\n'; }
+function download(name, content) { const url = URL.createObjectURL(new Blob([content], { type: 'text/csv;charset=utf-8' })); const a = node('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
+$('downloadTemplate').addEventListener('click', () => download('fraudlens_sample.csv', csvEncode([FIELDS, FIELDS.map(k => EXAMPLE[k]), FIELDS.map(k => ({ ...EXAMPLE, amt: 1500, trans_date_trans_time: '2020-12-31T23:30:00' })[k])])));
+tags('csvColumns', FIELDS);
+function clearBatchResult() { state.batchResults = null; show('batchResults', false); show('batchEmpty'); $('batchBody').replaceChildren(); updateControls(); }
+function clearBatch() { state.fileId++; state.batchRows = null; $('csvFile').value = ''; text('fileSummary', 'No file selected.'); message('batchError', ''); clearBatchResult(); }
+$('clearBatch').addEventListener('click', clearBatch);
+$('csvFile').addEventListener('change', async () => { const id = ++state.fileId; state.batchRows = null; clearBatchResult(); message('batchError', ''); const file = $('csvFile').files[0]; if (!file) {
+    text('fileSummary', 'No file selected.');
+    return;
+} text('fileSummary', 'Reading file…'); try {
+    if (file.size > 2 * 1024 * 1024)
+        throw new Error('CSV exceeds the 2 MiB browser file limit.');
+    const source = await file.text();
+    if (id !== state.fileId)
+        return;
+    const rows = csvRows(source);
+    if (new TextEncoder().encode(JSON.stringify(rows)).length > state.maxBytes)
+        throw new Error('Converted JSON exceeds the server request limit. Split your CSV into smaller files.');
+    state.batchRows = rows;
+    text('fileSummary', `${file.name} · ${count(rows.length)} valid transactions ready`);
+}
+catch (e) {
+    if (id !== state.fileId)
+        return;
+    message('batchError', e.message);
+    text('fileSummary', 'File not ready.');
+}
+finally {
+    if (id === state.fileId)
+        updateControls();
+} });
+$('batchButton').addEventListener('click', async () => { if (state.busy || !state.online || !state.batchRows)
+    return; message('batchError', ''); clearBatchResult(); busy(true, 'batch'); try {
+    const data = await api('/api/predict/batch', state.batchRows);
+    if (!Array.isArray(data.predictions) || data.predictions.length !== state.batchRows.length || data.predictions.some(p => typeof p.is_fraud !== 'boolean' || !Number.isFinite(p.fraud_probability) || !Number.isFinite(p.threshold)))
+        throw new Error('Invalid batch response.');
+    state.batchResults = data.predictions;
+    const flags = data.predictions.filter(p => p.is_fraud).length;
+    text('batchTotal', count(data.predictions.length));
+    text('batchFlags', count(flags));
+    text('batchRate', pct(flags / data.predictions.length));
+    const frag = document.createDocumentFragment();
+    data.predictions.forEach((p, i) => { const tr = node('tr'); const td = node('td'); td.append(node('span', p.is_fraud ? 'Flag for review' : 'Not flagged', 'pill' + (p.is_fraud ? ' flag' : ''))); tr.append(node('td', i + 1), td, node('td', pct(p.fraud_probability)), node('td', p.review_priority || (p.is_fraud?'Unavailable':'Not flagged')),node('td',(p.input_warnings||[]).length ? p.input_warnings.join(' ') : '—')); frag.append(tr); });
+    $('batchBody').replaceChildren(frag);
+    const tiers=['Critical','High','Elevated','Standard','Not flagged','Unavailable'];
+    $('batchPrioritySummary').replaceChildren(...tiers.map(t=>{const n=data.predictions.filter(p=>(p.review_priority||(p.is_fraud?'Unavailable':'Not flagged'))===t).length;return node('span',t+': '+count(n),'priority-label priority-'+priorityClass(t));}));
+    text('batchRequest', `Request ${data.request_id}`);
+    show('batchEmpty', false);
+    show('batchResults');
+}
+catch (e) {
+    message('batchError', e.message);
+}
+finally {
+    busy(false);
+} });
+// Export only row indices, fixed decision labels and numeric model outputs.
+// No user-supplied strings are written into spreadsheet cells.
+$('exportBatch').addEventListener('click', () => { if (!state.batchResults)
+    return; download('fraudlens_predictions.csv', csvEncode([['row', 'decision', 'fraud_probability', 'threshold', 'review_priority', 'input_warning_count'], ...state.batchResults.map((p, i) => [i + 1, p.is_fraud ? 'flag_for_review' : 'not_flagged', p.fraud_probability, p.threshold, p.review_priority || (p.is_fraud?'Unavailable':'Not flagged'), (p.input_warnings||[]).length])])); });
+updateControls();
+refresh();
+</script>
 </body>
 </html>

@@ -1,35 +1,125 @@
-# Environment Variables 
-.env 
- 
-# Python 
-__pycache__/ 
-*.py[cod] 
-*$py.class 
-*.so 
- 
-# Virtual Environment 
-venv/ 
-env/ 
-fraud_env/ 
- 
-# Data files 
-data/ 
-*.pkl 
-*.csv 
- 
-# Models 
-models/ 
- 
-# Results 
-results/ 
- 
-# IDEs 
-.vscode/ 
-.idea/ 
- 
-# OS 
-.DS_Store 
-Thumbs.db 
- 
-# Logs 
-*.log 
+# Credentials and local environment
+.env
+.env.*
+!/.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Python, environments and tools
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+env/
+ENV/
+fraud_env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# Local generated files, logs and temporary migration files
+catboost_info/
+logs/
+*.log
+*.bak
+*.tmp
+.artifact-stage-*/
+.experiment-stage-*/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Model binaries, local datasets and experiment databases
+*.joblib
+*.pkl
+*.pickle
+*.cbm
+*.model
+*.h5
+*.onnx
+*.npy
+*.npz
+*.parquet
+*.feather
+*.csv
+*.csv.gz
+*.tsv
+*.xlsx
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+*.sql
+*.zip
+*.tar.gz
+
+# Local-only deployment bundle and reference catalog
+/artifacts/
+/data/
+
+# Superseded layout (should already be archived outside the repository)
+/models/
+/results/
+/notebooks/
+
+# Deferred EDA: keep unchanged locally until notebook contents/outputs are reviewed
+/experiments/exploratory_analysis/EDA_Fraud_Detection.ipynb
+
+# Experiment outputs: default deny, then allow selected completed-run summaries
+/experiments/*/runs/*/*
+!/experiments/*/runs/*/results/
+/experiments/*/runs/*/results/*
+/experiments/feature_selection/results/*
+
+# Feature selection: historical aggregate results
+!/experiments/feature_selection/results/curated_14_comparison.csv
+!/experiments/feature_selection/results/feature_importance.csv
+!/experiments/feature_selection/results/feature_selection_comparison.csv
+!/experiments/feature_selection/results/selected_features.json
+
+# Baseline training
+!/experiments/baseline_training/runs/20261209_173656_774615/results/baseline_model_comparison.csv
+!/experiments/baseline_training/runs/20261209_173656_774615/results/optimized_threshold_comparison.csv
+!/experiments/baseline_training/runs/20261209_173656_774615/results/training_summary.json
+
+# Hyperparameter tuning
+!/experiments/hyperparameter_tuning/runs/optuna_v1/results/tuning_comparison.csv
+!/experiments/hyperparameter_tuning/runs/optuna_v1/results/run_config.json
+
+# Calibration
+!/experiments/calibration/runs/20261209_233306_460520/results/calibration_comparison.csv
+!/experiments/calibration/runs/20261209_233306_460520/results/raw_model_comparison.csv
+
+# Final model evaluation
+!/experiments/model_evaluation/runs/20261209_234658_537735/results/final_test_metrics.json
+!/experiments/model_evaluation/runs/20261209_234658_537735/results/test_summary.json
+!/experiments/model_evaluation/runs/20261209_234658_537735/results/final_reliability.png
+!/experiments/model_evaluation/runs/20261209_234658_537735/results/test_pr_curves.png
+!/experiments/model_evaluation/runs/20261209_234658_537735/results/test_roc_curves.png
+!/experiments/model_evaluation/runs/20261209_234658_537735/results/test_confusion_matrices.png
+
+# Risk analysis
+!/experiments/risk_analysis/runs/20261210_172319_097572/results/risk_summary.json
+!/experiments/risk_analysis/runs/20261210_172319_097572/results/comparison_distribution.csv
+!/experiments/risk_analysis/runs/20261210_172319_097572/results/observed_fraud_rates.png
+!/experiments/risk_analysis/runs/20261210_172319_097572/results/priority_workload.png
+
+# Explainability
+!/experiments/explainability/runs/20261210_001349_170734/results/global_summary.json
+!/experiments/explainability/runs/20261210_001349_170734/results/global_importance.csv
+!/experiments/explainability/runs/20261210_001349_170734/results/global_importance.png

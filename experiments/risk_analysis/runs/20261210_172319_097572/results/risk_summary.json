@@ -1,0 +1,124 @@
+{
+  "Status": "supported_on_development",
+  "Candidate": "catboost_baseline_11_trial_0",
+  "Calibration_Run": "20261209_233306_460520",
+  "Artifact_SHA256": "25f81d9af911402d6940fa1327bba2592768caa4cad728f70713c966b7f03b36",
+  "Calibration_Method": "sigmoid",
+  "Decision_Threshold": 0.007354529470419046,
+  "Partitions": {
+    "calibration_fit": {
+      "rows": 72613,
+      "fraud": 416,
+      "fraud_rate": 0.0057290016939115585,
+      "start": "2020-03-06 07:16:43",
+      "end": "2020-04-06 19:43:24"
+    },
+    "calibration_check": {
+      "rows": 31121,
+      "fraud": 152,
+      "fraud_rate": 0.004884161819992931,
+      "start": "2020-04-06 19:44:54",
+      "end": "2020-04-20 14:57:35"
+    },
+    "calibration": {
+      "rows": 103734,
+      "fraud": 568,
+      "fraud_rate": 0.005475543216303237,
+      "start": "2020-03-06 07:16:43",
+      "end": "2020-04-20 14:57:35"
+    },
+    "threshold": {
+      "rows": 77800,
+      "fraud": 511,
+      "fraud_rate": 0.006568123393316195,
+      "start": "2020-04-20 14:57:39",
+      "end": "2020-05-24 22:23:53"
+    },
+    "comparison": {
+      "rows": 77801,
+      "fraud": 459,
+      "fraud_rate": 0.00589966709939461,
+      "start": "2020-05-24 22:24:39",
+      "end": "2020-06-21 12:13:37"
+    }
+  },
+  "Rules": {
+    "Min_Band_Count": 100,
+    "Min_Band_Frauds": 10,
+    "Min_Observed_Rate_Gap": 0.02
+  },
+  "Search": {
+    "Flagged_Tiers": 4,
+    "Design_Negative_Log_Likelihood": 415.5233799886039,
+    "Candidate_Cuts": 21,
+    "Combinations_Checked": 1330
+  },
+  "Proposed_Cuts": [
+    0.1,
+    0.5,
+    0.8
+  ],
+  "Learned_Cuts": [
+    0.06497561059361846,
+    0.3629827469516463,
+    0.9201927960236636
+  ],
+  "Checks": {
+    "proposed": {
+      "design": {
+        "Passed": true,
+        "Reasons": []
+      },
+      "comparison": {
+        "Passed": false,
+        "Reasons": [
+          "High: insufficient observations or frauds"
+        ]
+      }
+    },
+    "data_driven": {
+      "design": {
+        "Passed": true,
+        "Reasons": []
+      },
+      "comparison": {
+        "Passed": true,
+        "Reasons": []
+      }
+    }
+  },
+  "Binary_Policy": {
+    "design": {
+      "Transactions": 77800,
+      "Frauds": 511,
+      "Alerts": 1699,
+      "Recall": 0.9804305283757339,
+      "Precision": 0.29487934078869926,
+      "Alert_Rate": 0.021838046272493573,
+      "Monetary_Recall": 0.997918570690726
+    },
+    "comparison": {
+      "Transactions": 77801,
+      "Frauds": 459,
+      "Alerts": 1711,
+      "Recall": 0.9803921568627451,
+      "Precision": 0.2630040911747516,
+      "Alert_Rate": 0.021992005244148533,
+      "Monetary_Recall": 0.9978968692491292
+    },
+    "all_validation": {
+      "Transactions": 259335,
+      "Frauds": 1538,
+      "Alerts": 5565,
+      "Recall": 0.9752925877763329,
+      "Precision": 0.2695417789757412,
+      "Alert_Rate": 0.021458730985019377,
+      "Monetary_Recall": 0.9963920106609329
+    }
+  },
+  "Model_Retrained": false,
+  "Calibration_Refitted": false,
+  "Test_Table_Read": false,
+  "Limitation": "Both design and comparison periods were previously used in model development. Results are exploratory, not independent prospective validation. Priority bands do not change the binary decision or prove fraud.",
+  "Elapsed_Seconds": 21.76171389999945
+}
